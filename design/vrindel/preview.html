@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VRINDEL — Interactive type study</title>
+<style>
+@font-face { font-family: Instrument; src: url('../../app/fonts/instrument.woff2'); font-weight: 400 700; font-display: swap }
+@font-face { font-family: Michroma; src: url('../../app/fonts/michroma.woff2'); font-display: swap }
+:root {
+  --stage: #000; --ink: #f4f7fc; --paper: #f1f2ee; --paper-ink: #151719;
+  --paper-muted: #555b60; --paper-rule: #c6c9c6; --primary: #1452c8; --blue: #90ccff;
+  --measure: 1240px; --control: 5px; --target: 44px; --gutter: 24px;
+  --inset: clamp(20px, 6vw, 100px); --width: min(var(--measure), 100vw - 2 * var(--inset));
+  font: 450 100%/1.45 Instrument, Arial, sans-serif; color: var(--paper-ink); background: var(--paper);
+}
+* { box-sizing: border-box }
+body, p, h1, h2, h3, figure, fieldset { margin: 0 }
+button, select, a, summary, label { cursor: pointer; font: inherit; color: inherit; touch-action: manipulation }
+button, select, fieldset { padding: 0; border: 0; background: transparent }
+button, select, a, summary { min-height: var(--target) }
+a { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 9px }
+:is(button,select,a,summary):focus-visible, label:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: 4px }
+svg { display: block; flex: none; stroke: currentColor; fill: none; stroke-width: 1.7 }
+.wrap { width: var(--width); margin-inline: auto }
+.visually-hidden { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
+.mast { background: var(--stage); color: var(--ink); padding-bottom: clamp(26px, 3.1vw, 52px) }
+.mast :focus-visible { outline-color: var(--blue) }
+nav, .caption, .thread-header, .inputs, footer { display: flex; gap: 20px; align-items: center; justify-content: space-between }
+nav { flex-wrap: wrap; padding-block: 16px; font-size: 0.9375rem; font-weight: 500; gap: 32px }
+.brand { font: 16px Michroma, sans-serif; margin-right: auto; letter-spacing: .045em }
+.brand svg, .ticket svg { stroke: none; fill: currentColor }
+.cta { white-space: nowrap; padding-inline: 18px; border-radius: var(--control); background: var(--ink); color: var(--stage); font-weight: 600 }
+.cta:hover { background: #dce1e6 }
+nav a:not(.cta):hover, .review:hover { color: var(--blue) }
+.title { margin: clamp(32px, 3.4vw, 66px) auto clamp(20px, 2vw, 32px); position: relative }
+.art { width: min(100%, var(--width) * 1.083); margin: auto; aspect-ratio: 4.8; position: relative; overflow: hidden }
+.art img { position: absolute; top: 50%; width: 100%; transform: translateY(-50.6%); display: block }
+.title::before { content: ''; position: absolute; top: 75.35%; left: 0; width: 100%; height: clamp(1px, .14vw, 2px); transform: translateY(-50%); background: var(--primary) }
+h1 { overflow-wrap: anywhere; font-size: clamp(2.25rem, 4.2vw, 4.125rem); letter-spacing: -.045em; line-height: 1.04; font-weight: 530; text-wrap: balance }
+[data-shot="wordmark"] .art { width: calc(var(--width) * 1.052); aspect-ratio: 5.2 }
+[data-shot="wordmark"] .art img { transform: translateY(-48%) }
+[data-shot="wordmark"] .title::before { top: 50% }
+[data-shot="wordmark"] .brand span { display: none }
+[data-shot="wordmark"] h1 { font-size: clamp(1.875rem, 3.1vw, 3rem); margin-bottom: 14px }
+.failed .title { display: none }
+.caption { gap: 28px }
+.caption p { font-size: clamp(1.125rem, 1.55vw, 1.5rem); color: #d5d9df; text-wrap: balance; letter-spacing: -.015em }
+.review { display: inline-flex; align-items: center; flex: none; gap: 9px; color: #bfc3c8; font-size: 0.875rem }
+.desk { display: grid; grid-template-columns: 4.5fr 6.5fr; gap: clamp(44px, 7vw, 112px); padding-block: clamp(44px, 4.4vw, 80px); align-items: start }
+.brief { min-width: 0 }
+.ticket { position: relative; display: grid; grid-template-columns: 83% 17%; color: white; aspect-ratio: 2.24; background: #06090c; border-radius: var(--control); overflow: hidden }
+.ticket-art { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 6.5%; background: url('../../public/cinema/exterior-1280.webp') center / cover }
+.ticket-art p { display: flex; gap: 9px; align-items: center; font-size: 0.875rem; font-weight: 500 }
+.ticket h2 { font: italic clamp(26px, 3.18vw, 48px)/1.08 Georgia, serif; letter-spacing: -.045em; text-shadow: 0 1px 4px #000 }
+.stub { border-left: 1px dashed #ffffff80; background: #171b21; padding: 28% 26%; display: flex; flex-direction: column; align-items: stretch; justify-content: space-around; gap: 12px }
+.stub::before, .stub::after { position: absolute; content: ''; width: 20px; height: 20px; border-radius: 50%; background: var(--paper); left: calc(83% - 10px) }
+.stub::before { top: -10px }
+.stub::after { bottom: -10px }
+.stub span { font: 12px Michroma, sans-serif; text-align: center; white-space: nowrap }
+.barcode { flex: 1; background: repeating-linear-gradient(transparent 0 2px, #e5e8ec 2px 3px, transparent 3px 6px, #e5e8ec 6px 11px, transparent 11px 14px, #e5e8ec 14px 16px, transparent 16px 18px, #e5e8ec 18px 19px) }
+.inputs { flex-wrap: wrap; margin-top: 24px; gap: var(--gutter); font-size: 0.875rem; color: var(--paper-muted) }
+.setting { flex: 1; min-width: min(100%, 88px + 2.5rem) }
+.count { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; border-block: 1px solid var(--paper-rule); color: var(--paper-ink) }
+.count button { width: var(--target); font-size: 1.375rem }
+.count button:hover:enabled { color: var(--primary) }
+.count button:disabled { opacity: .3; cursor: default }
+.count output { font-size: 1.25rem; font-weight: 550; font-variant-numeric: tabular-nums }
+.thread { min-width: 0; padding-left: 38px; position: relative; font-size: 1.125rem; line-height: 1.47; letter-spacing: -.01em }
+.exchange { position: relative }
+.exchange::before { position: absolute; content: ''; width: 1px; background: var(--paper-rule); top: 32px; bottom: 24px; left: -27px }
+.thread-header { flex-wrap: wrap; gap: 8px; font-size: 1rem; font-weight: 600 }
+.thread-header svg, .turn::before { position: absolute; left: -38px }
+.thread-header small { font-size: 0.875rem; font-weight: 450; color: var(--paper-muted) }
+#plan { margin-top: 7px; max-width: 55ch; text-wrap: pretty }
+.turn { display: flex; align-items: center; gap: 12px; margin-block: 14px 16px }
+.turn::before { content: ''; width: 8px; height: 8px; border-radius: 50%; border: 4px solid var(--paper); background: var(--paper-ink); left: -34px }
+.turn label { font-size: 1rem; font-weight: 600; cursor: auto }
+.question { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: calc(var(--target) + 2px); padding: 6px 10px 6px 14px; border: 1px solid var(--paper-rule); border-radius: var(--control); background: #fafbf9; font-size: 1rem; overflow-wrap: anywhere }
+.question select { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0 }
+.question:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: 4px }
+.models { display: flex; flex-wrap: wrap; column-gap: 26px; border-bottom: 1px solid var(--paper-rule); font-weight: 500; font-size: 1rem; position: relative; min-width: 0; align-items: center }
+.prompt { font-size: 0.9375rem; color: var(--paper-muted); white-space: nowrap }
+.models::before { content: ''; position: absolute; left: -31px; top: 18px; width: 9px; height: 9px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 5px var(--paper) }
+.models label { position: relative; display: inline-flex; gap: 7px; align-items: center; justify-content: center; min-height: 46px; color: var(--paper-muted); white-space: nowrap }
+.models label:has(:checked) { color: var(--primary) }
+.indicator { position: absolute; width: 1px; top: 0; left: 0; height: 2px; background: var(--primary); transform-origin: left }
+@media (prefers-reduced-motion: no-preference) {
+  .models:focus-within .indicator { transition: transform 200ms cubic-bezier(.16,.82,.26,1) }
+}
+.models label:hover { color: var(--primary) }
+#answer { padding-top: 18px; font-size: clamp(1.3125rem, 1.7vw, 1.75rem); line-height: 1.32; letter-spacing: -.022em; font-weight: 480; min-height: 4.9em; text-wrap: pretty }
+details { border-top: 1px solid var(--paper-rule); padding-block: 20px }
+summary { overflow-wrap: anywhere; font-size: clamp(1.625rem, 2.4vw, 2.5rem); line-height: 1.2; font-weight: 510; letter-spacing: -.03em; list-style: none; display: flex; justify-content: space-between; align-items: center }
+summary::-webkit-details-marker { display: none }
+summary::after { content: '+'; font-size: .85em }
+details[open] summary::after { content: '−' }
+details p { margin: 12px 0; max-width: 70ch }
+details p:last-child, footer { color: var(--paper-muted) }
+footer { padding-block: 22px; border-top: 1px solid var(--paper-rule); font-size: 0.875rem }
+dialog { background: var(--paper); color: var(--paper-ink); padding: clamp(18px, 3vw, 36px); width: min(860px, 96%); max-height: 92dvh; border: 0; border-radius: 8px }
+dialog::backdrop { background: #000a }
+dialog h2 { overflow-wrap: anywhere; letter-spacing: -.025em; font-size: 1.75rem; font-weight: 550 }
+dialog h3 { font-size: 1rem; margin-top: 20px; font-weight: 580 }
+dialog p { font-size: 0.9375rem; color: var(--paper-muted) }
+footer { flex-wrap: wrap }
+dialog .close { min-width: var(--target); font-size: 1.625rem; float: right }
+.frames { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-top: 10px }
+.frames button { text-align: left; font-size: 0.875rem }
+.frames img { display: block; width: 100%; aspect-ratio: 2.7; object-fit: cover; border-radius: 4px; margin-bottom: 4px }
+.frames [aria-pressed=true] { color: var(--primary); font-weight: 600 }
+.frames [aria-pressed=true] img { outline: 2px solid var(--primary); outline-offset: 2px }
+@media (min-width: 841px) and (max-height: 820px) {
+  nav { padding-block: 10px }
+  .title { margin-block: 14px 10px }
+  .mast { padding-bottom: 22px }
+  .desk { padding-block: 28px }
+  .inputs { margin-top: 14px }
+  .turn { margin-block: 10px }
+}
+@media (max-width: 1110px) {
+  .prompt { display: none }
+}
+@media (max-width: 1000px) {
+  :root { --inset: 4.5vw }
+  .desk { grid-template-columns: 2fr 3fr; gap: 32px }
+  .inputs { gap: 14px }
+  .models { column-gap: 16px; font-size: 0.9375rem }
+  .thread { font-size: 1.0625rem; padding-left: 34px }
+  .exchange::before { left: -23px }
+  .thread-header svg { left: -34px }
+  .turn::before { left: -30px }
+  .models::before { left: -27px }
+  .stub { padding-inline: 18% }
+  .ticket h2 { font-size: 3.4vw }
+}
+@media (max-width: 840px) {
+  :root { --inset: clamp(18px, 5.5vw, 52px) }
+  .desk { grid-template-columns: 1fr; gap: 28px; padding-block: 32px }
+  .brief { display: flex; align-items: center; gap: 32px }
+  .ticket { flex: 1.45 }
+  .inputs { margin: 0; flex: 1; flex-direction: column; align-items: stretch }
+  .title { margin-top: 26px }
+  .caption p { max-width: 32ch }
+  .thread { font-size: 1.125rem }
+  .models { font-size: 1rem; column-gap: var(--gutter) }
+  .ticket h2 { font-size: 4.4vw }
+  .count { margin-top: 2px }
+}
+@media (max-width: 620px) {
+  nav { gap: 18px; font-size: 0.875rem; padding-block: 10px }
+  .brand { font-size: 0.875rem }
+  .brand svg { width: 25px }
+  nav .minor { display: none }
+  .cta { padding-inline: 12px }
+  .caption { gap: 12px }
+  .caption p { font-size: 1.0625rem; line-height: 1.35 }
+  .review { width: var(--target); justify-content: center; border: 1px solid #434547; border-radius: var(--control) }
+  .review span { display: none }
+  .mast { padding-bottom: 24px }
+  .desk { padding-block: 24px; gap: 20px }
+  .brief { flex-direction: column; gap: 14px; align-items: stretch }
+  .inputs { flex-direction: row; gap: 20px }
+  .ticket { flex: none; aspect-ratio: 3.9; grid-template-columns: 85% 15% }
+  .stub { padding: 18% 20%; gap: 6px; justify-content: center }
+  .stub span { font: 550 14px Instrument, sans-serif }
+  .stub::before, .stub::after { left: calc(85% - 10px) }
+  .ticket-art { padding: 0 5%; justify-content: center; background-position: 50% 55% }
+  .ticket-art p { display: none }
+  .ticket h2 { font-size: clamp(23px, 6.9vw, 34px) }
+  .thread { font-size: 1rem; padding-left: 28px }
+  .thread-header { font-size: 0.9375rem }
+  .exchange::before { left: -17px }
+  .thread-header svg { width: 19px; left: -27px }
+  .turn::before { left: -24px }
+  .thread-header small { font-size: 0.8125rem }
+  .turn { gap: 8px; margin-block: 10px 8px }
+  .question { padding-inline: 9px; gap: 6px }
+  .models { column-gap: 6px; justify-content: space-between; font-size: 0.9375rem }
+  .models::before { left: -21px }
+  .models label { gap: 4px }
+  .models svg { width: 16px }
+  #answer { font-size: 1.25rem; padding-top: 14px; min-height: 5.7em }
+  .frames { gap: 8px }
+}
+@media (max-width: 380px) {
+  .models svg { display: none }
+  .turn label { position: absolute; clip-path: inset(50%) }
+  .inputs { gap: 12px }
+}
+@media (forced-colors: active) {
+  .title { display: none }
+  h1.visually-hidden { position: static; width: auto; height: auto; clip-path: none; white-space: normal }
+  .models label:has(:checked) { text-decoration: underline }
+  button, .question, .cta { border: 1px solid ButtonText }
+}
+</style>
+<noscript><style>
+  .title, .review, .count button, .turn, .models, .exchange::before { display: none }
+  .count { justify-content: center }
+  .caption { margin-top: 12px }
+</style></noscript>
+</head>
+<body data-shot="headline">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="mark" viewBox="0 0 44 34">
+      <path transform="translate(0 34) scale(1 -1)" d="M0 33 18 1h7L7 33zm11 0L27 5l16 28h-8l-8-14-8 14zm12 0 4-7 4 7z"/>
+    </symbol>
+    <symbol id="frontier" viewBox="0 0 36 36">
+      <ellipse cx="18" cy="18" rx="5.5" ry="15"/><ellipse cx="18" cy="18" rx="5.5" ry="15" transform="rotate(45 18 18)"/>
+      <ellipse cx="18" cy="18" rx="5.5" ry="15" transform="rotate(90 18 18)"/><ellipse cx="18" cy="18" rx="5.5" ry="15" transform="rotate(135 18 18)"/>
+    </symbol>
+    <symbol id="fast" viewBox="0 0 36 36"><path d="M4 28 13 8h4l-9 20Z M11 28 20 8h4l-9 20Z M18 28 27 8h4l-9 20Z"/></symbol>
+    <symbol id="open" viewBox="0 0 36 36"><path d="m3 11 15-8 15 8-15 8z m0 7 7-3.5m16 0 7 3.5-15 8-15-8m0 7 7-3.5m16 0 7 3.5-15 8-15-8"/></symbol>
+  </defs>
+</svg>
+<header class="mast" id="home">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="#home" aria-label="VRINDEL home"><svg width="30" height="26" aria-hidden="true"><use href="#mark"/></svg><span>VRINDEL</span></a>
+    <a class="minor" href="#models">Models</a>
+    <a class="minor" href="#plans">Plans</a>
+    <a class="cta" href="#preview">Try demo <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4 16 16M5 16h11V5"/></svg></a>
+  </nav>
+  <div class="title" aria-hidden="true"><div class="art"><img id="art" src="headline/03-set.png" alt=""></div></div>
+  <div class="wrap">
+    <h1>Switch models. Keep the thread.</h1>
+    <div class="caption">
+      <p>Choose a different AI model for the next reply without repeating your brief.</p>
+      <button class="review" aria-label="Compare artwork" aria-haspopup="dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16m6-16v16"/></svg>
+        <span>Compare artwork</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="desk" id="preview" tabindex="-1" aria-label="The Rain Room demo">
+    <div class="brief">
+      <figure class="ticket">
+        <div class="ticket-art">
+          <p><svg width="20" height="16" aria-hidden="true"><use href="#mark"/></svg> Admit one</p>
+          <h2>The Rain Room</h2>
+        </div>
+        <div class="stub" aria-hidden="true"><div class="barcode"></div><span>$12</span></div>
+      </figure>
+      <div class="inputs">
+        <div class="setting">Seats
+          <div class="count">
+            <button aria-label="Remove four seats">−</button>
+            <output id="seats" aria-label="Seats">40</output>
+            <button aria-label="Add four seats">+</button>
+          </div>
+        </div>
+        <div class="setting">Ticket price
+          <div class="count">
+            <button aria-label="Lower ticket price by two dollars">−</button>
+            <output id="price" aria-label="Ticket price">$12</output>
+            <button aria-label="Raise ticket price by two dollars">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="thread">
+      <div class="exchange">
+        <div class="thread-header">
+          <svg width="24" height="24" aria-hidden="true"><use href="#frontier"/></svg>
+          Frontier <small>Prepared replies</small>
+        </div>
+        <p id="plan">Sell 40 seats at $12 each. The film starts when it rains.</p>
+        <div class="turn">
+          <label for="task">You</label>
+          <div class="question">
+            <span aria-hidden="true"></span>
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+            <select id="task" aria-label="Your follow-up">
+              <option>Write the invitation.</option>
+              <option>Estimate ticket sales.</option>
+              <option>What if it stays dry?</option>
+            </select>
+          </div>
+        </div>
+        <fieldset class="models">
+          <legend class="visually-hidden">Choose who answers next</legend>
+          <span class="prompt" aria-hidden="true">Reply with</span>
+          <label><input class="visually-hidden" type="radio" name="model" value="frontier"><svg width="20" height="20" aria-hidden="true"><use href="#frontier"/></svg>Frontier</label>
+          <label><input class="visually-hidden" type="radio" name="model" value="fast" checked><svg width="20" height="20" aria-hidden="true"><use href="#fast"/></svg>Fast</label>
+          <label><input class="visually-hidden" type="radio" name="model" value="open"><svg width="20" height="20" aria-hidden="true"><use href="#open"/></svg>Open weights</label>
+          <span class="indicator" aria-hidden="true"></span>
+        </fieldset>
+      </div>
+      <p id="answer" aria-live="polite" aria-atomic="true">Join us at The Rain Room. Doors open with the first drop. Just 40 seats at $12 each.</p>
+    </div>
+  </section>
+  <details id="models">
+    <summary>Model families</summary>
+    <p><strong>Frontier</strong> can weigh a refund against rescheduling the screening.</p>
+    <p><strong>Fast</strong> can shorten the invitation to fit a text message.</p>
+    <p><strong>Open weights</strong> can express the booking rules as a calculation.</p>
+    <p>A separate model with fewer content filters is planned for both tiers. Replies may be explicit or inaccurate. You’re responsible for what you ask and how you use the result.</p>
+  </details>
+  <details id="plans">
+    <summary>Proposed plans</summary>
+    <p>Core ($10) and Pro ($30) would both include all three model families. API access is planned for Pro.</p>
+    <p>Billing periods and allowances are undecided. No purchases are available in this demo.</p>
+  </details>
+</main>
+<footer class="wrap"><span>VRINDEL type study</span><a href="#home">Back to top ↑</a></footer>
+<dialog aria-labelledby="chooser">
+  <button class="close" aria-label="Close artwork comparison">×</button>
+  <h2 id="chooser">Choose a frame</h2>
+  <p>See each still in place. The example below keeps your changes.</p>
+</dialog>
+<script>
+const find = selector => document.querySelector(selector);
+const task = find('#task');
+const seats = find('#seats');
+const price = find('#price');
+
+function updateReply() {
+  const n = Number(seats.value);
+  const p = price.value;
+  const gross = n * Number(p.slice(1));
+  const replies = [
+    {
+      frontier: `Join us at The Rain Room for one screening at the first drop. We have ${n} seats at ${p} each. If it stays dry, we’ll refund you.`,
+      fast: `Join us at The Rain Room. Doors open with the first drop. Just ${n} seats at ${p} each.`,
+      open: `When rain hits the roof, the film begins. Take one of ${n} seats at The Rain Room for ${p}.`
+    },
+    {
+      frontier: `A full house brings in $${gross}. If a quarter of the ${n} seats stay empty, you’ll take in $${gross * .75} before costs.`,
+      fast: `${n} seats × ${p} = $${gross} in ticket sales if you sell out.`,
+      open: `At ${p} per ticket, cap the count at ${n}. The most you can take in is $${gross} before costs.`
+    },
+    {
+      frontier: `Offer each of the ${n} guests a ${p} refund or a seat on the next rainy night. Keep $${gross} available for refunds.`,
+      fast: `No rain, no show. Move your ${p} ticket to the next rainy night or get a refund. We’ll text all ${n} guests.`,
+      open: `Release the ${n} seats. Record each ${p} refund against its booking so nobody is paid twice.`
+    }
+  ];
+  find('#answer').textContent = replies[task.selectedIndex][find('[name=model]:checked').value];
+}
+function updateBrief() {
+  find('.stub span').textContent = price.value;
+  find('#plan').textContent = `Sell ${seats.value} seats at ${price.value} each. The film starts when it rains.`;
+  updateReply();
+}
+function stepper(output, min, max, step, prefix = '') {
+  const less = output.previousElementSibling;
+  const more = output.nextElementSibling;
+  function set(value) {
+    output.value = prefix + value;
+    less.disabled = value === min;
+    more.disabled = value === max;
+    updateBrief();
+  }
+  less.onclick = () => set(Number(output.value.slice(prefix.length)) - step);
+  more.onclick = () => set(Number(output.value.slice(prefix.length)) + step);
+}
+stepper(seats, 20, 100, 4);
+stepper(price, 4, 32, 2, '$');
+function placeIndicator() {
+  const selected = find('[name=model]:checked').parentElement;
+  find('.indicator').style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop + selected.offsetHeight - 1}px) scaleX(${selected.offsetWidth})`;
+}
+find('.models').onchange = () => { placeIndicator(); updateReply(); };
+task.onchange = () => {
+  find('.question span').textContent = task.selectedOptions[0].text;
+  updateReply();
+};
+const tracker = new ResizeObserver(placeIndicator);
+document.querySelectorAll('.models, .models label').forEach(el => tracker.observe(el));
+document.fonts.ready.then(placeIndicator);
+task.onchange();
+document.querySelectorAll('nav .minor').forEach(link => {
+  link.onclick = () => { find(link.hash).open = true; };
+});
+
+const art = find('#art');
+const dialog = find('dialog');
+function showHeading() {
+  const visible = art.naturalWidth > 0;
+  document.body.classList.toggle('failed', !visible);
+  find('h1').classList.toggle('visually-hidden', visible && document.body.dataset.shot === 'headline');
+}
+art.onload = art.onerror = showHeading;
+if (art.complete) showHeading();
+for (const shot of ['headline','wordmark']) {
+  const title = document.createElement('h3');
+  title.textContent = shot === 'headline' ? 'A — Headline' : 'B — Wordmark';
+  const row = document.createElement('div');
+  row.className = 'frames';
+  dialog.append(title, row);
+  ['01-open', '02-turn', '03-set'].forEach((pose, index) => {
+    const button = document.createElement('button');
+    const label = ['Open', 'Turn', 'Set'][index];
+    const thumb = new Image();
+    thumb.src = shot + '/' + pose + '.png';
+    thumb.alt = '';
+    button.setAttribute('aria-label', shot + ' ' + label);
+    button.setAttribute('aria-pressed', String(art.src === thumb.src));
+    button.append(thumb, label);
+    button.onclick = () => {
+      find('.frames [aria-pressed=true]').setAttribute('aria-pressed','false');
+      button.setAttribute('aria-pressed','true');
+      document.body.dataset.shot = shot;
+      art.src = thumb.src;
+      dialog.close();
+      window.scrollTo(0, 0);
+    };
+    row.append(button);
+  });
+}
+find('.review').onclick = () => dialog.showModal();
+find('.close').onclick = () => dialog.close();
+</script>
+</body>
+</html>

@@ -95,6 +95,7 @@ parts, movement of the whole word, zoom, cuts, sparks, haze, speech or music.
 ### On the page
 
 - The page opens with readable text, navigation and a working example. Normal scrolling always works. Start a silent, inline, single play only if the opening pose is ready before first display. If the finished poster has already appeared, keep it there. Never rewind it on hydration.
+- Once an approved film exists, offer **Play title** beside the caption. An explicit play can start at 01 even after the poster has appeared. Keep the poster up until the first frame is decoded. Allow **Stop** to restore 03 and **Replay title** after the cut. On failure keep the title readable and leave the example usable. The [design study](design/vrindel/preview.html) uses that space to compare stills.
 - For A, the active type fits inside the middle 32–69% of the picture height. For B, allow 31–65%. Trim empty space vertically for the masthead and retain the entire width. Avoid a portrait rotation. At small sizes use the still or the live heading. Keep the wording available once to assistive technology.
 - A user choosing a model gets the new prepared response immediately. Move the selection underline once and keep the previous message and two numbers still. Do not replay the film for each click. For reduced motion, data saving, playback failure or a slow connection, show the poster. Missing poster or forced colors should expose normal text.
 
