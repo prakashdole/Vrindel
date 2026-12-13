@@ -24,7 +24,7 @@
 .about header p, .about article { margin-inline: auto }
 .about .assembly { margin: 3rem auto 4rem; width: min(100%,62rem); height: auto; mix-blend-mode: screen }
 .about article { text-align: left }
-.guides, .studio, .reading { max-width: 70rem }
+.guides, .reading { max-width: 70rem }
 .workflow { padding-block: 3.25rem; display: grid; grid-template-columns: 34% 55%; justify-content: space-between; border-top: 1px solid var(--rule) }
 .workflow .emblem { color: var(--blue); width: 2.5rem; height: 2.5rem; margin-bottom: 1.25rem }
 .workflow h2 { margin-bottom: 1.2rem; max-width: 16ch }
@@ -56,55 +56,22 @@
 .policy-body nav { position: sticky; top: var(--clear); display: flex; flex-direction: column; align-items: start; color: #c1cada; font-size: 1.05rem }
 .policy-body section + section { margin-top: 2.6rem }
 .policy-body code { font-size: .9em; overflow-wrap: anywhere }
-.studio { padding-top: calc(var(--clear) + 4svh) }
-.studio header { margin-bottom: 3rem }
-.studio h1 { font-size: clamp(3.1rem,5.7vw,6.2rem) }
-.studio header p { font-size: 1.15rem; max-width: 60ch; margin-top: 1.2rem }
-.studio::before { background: radial-gradient(ellipse 46% 57% at 48% 41%,#10347986,transparent),radial-gradient(ellipse 24% 43% at 81% 57%,#15477863,transparent) }
-.desk { display: grid; grid-template-columns: 35% 56%; justify-content: space-between; align-items: start }
-.brief { padding-block: 2rem }
-.brief h2 { margin-bottom: 1.75rem; font-size: 1.9rem }
-.brief label { display: grid; grid-template-columns: 1fr auto; align-items: center; font-size: 1.13rem; color: #bbc9de; margin-top: 1.25rem }
-.brief output { font-size: 1.4rem; color: white; font-variant-numeric: tabular-nums }
-.brief input { width: 100%; grid-column: 1/-1; margin: 0; height: 2.75rem; accent-color: #92ceff }
-.brief .ticket { margin-top: 2.5rem; transform: rotate(-4deg) }
-.brief .ticket:hover { transform: rotate(0) }
-.demo { --tint: #060c1396; border-radius: 2rem; padding: clamp(1.4rem, 2.75vw, 2.5rem); min-width: 0 }
-.demo h2 { display: flex; gap: .5rem; align-items: center; font-size: 1.15rem; letter-spacing: -.01em; color: #c1deff }
-.demo p { color: #e4ebf4; line-height: 1.5; margin-top: .65rem; font-size: 1.12rem; white-space: pre-line; overflow-wrap: anywhere }
-.demo h3 { font: 500 .975rem var(--body); color: #b9c5d8; letter-spacing: 0; margin: 1.6rem 0 .7rem }
-.tasks { display: flex; flex-wrap: wrap; margin: 1.5rem 0; gap: .25rem 1.2rem; border-block: 1px solid var(--rule); padding-block: .6rem }
-.tasks button { color: #c7d4e5; font-size: .97rem; letter-spacing: -.01em }
-.tasks button:is([aria-pressed=true],:hover) { color: var(--blue); text-decoration: underline; text-underline-offset: .4em }
-.response { min-height: 8.4rem }
-.demo .text-link { margin-top: .5rem }
 @media (max-width: 850px) {
   .resource { padding-block: calc(var(--clear) + 2.5rem) 3.5rem }
-  .policy-body, .desk, .workflow { grid-template-columns: 100%; gap: 2.5rem }
+  .policy-body, .workflow { grid-template-columns: 100%; gap: 2.5rem }
   .workflow { padding-block: 2.5rem }
   .policy-body { padding-top: 2.25rem }
   .policy-body nav { position: relative; top: auto; order: 2; flex-flow: row wrap; column-gap: 1.3rem; padding-top: 1rem; border-top: 1px solid var(--rule) }
   .about h1 { font-size: 9vw }
   .about .assembly { margin-block: 2.25rem }
   .workflow p { max-width: 48ch }
-  .desk { gap: 2rem }
-  .brief { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; padding: 0; gap: 1.3rem }
-  .brief h2 { grid-column: 1/-1; margin-bottom: 0 }
-  .brief label { margin: 0; font-size: 1rem }
-  .brief .ticket { grid-column: 1/-1; width: min(90%,21rem); margin: 0 auto .6rem }
-  .studio header { margin-bottom: 2rem }
   .resource article, .questions details p, #reporting p, .script blockquote { font-size: 1.06rem }
   .resource article h2 { font-size: 1.7rem }
   .script { padding-left: 1.15rem }
 }
 @media (max-width: 490px) {
-  .demo { padding: 1.2rem; border-radius: 1.4rem }
-  .demo .selector label { padding-inline: .62rem; font-size: .89rem }
-  .tasks { column-gap: .95rem }
-  .demo p { font-size: 1.02rem }
 }
 @media (max-width: 375px) {
-  .demo .selector svg { display: none }
   .resource h1 { font-size: 2.6rem }
   .about h1 { font-size: 8.5vw }
 }

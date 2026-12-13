@@ -18,7 +18,7 @@ export default function About() {
       <p>Our goal is one conversation where you choose the model for each turn. A careful planner, a quick editor and an open-weight model can all work from the same brief. You decide when to switch.</p>
       <h2>Where we are today</h2>
       <p>The Rain Room is an interactive sketch of that experience. The replies are prepared examples. Live models, accounts and subscriptions are still in development.</p>
-      <a className="text-link" href="/studio">Try the demo <Arrow/></a>
+      <a className="text-link" href="/chat">Try the demo <Arrow/></a>
     </article>
   </main>;
 }

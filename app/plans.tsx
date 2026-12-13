@@ -28,7 +28,7 @@ export function Plans() {
         <td role="cell" className="pro">{pro}</td>
       </tr>)}</tbody>
     </table>
-    <div className="plan-actions"><a className="button primary" href="/studio">Try the demo</a><a className="link" href="/billing">Billing details <Arrow/></a></div>
+    <div className="plan-actions"><a className="button primary" href="/chat">Try the demo</a><a className="link" href="/billing">Billing details <Arrow/></a></div>
     <p className="plan-terms">Proposed prices. Allowance sizes and the billing period will be published before sales open. Pro is still subject to request, speed and concurrency limits.</p>
   </div></section>;
 }

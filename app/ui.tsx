@@ -21,5 +21,6 @@ export function Emblem({ index }: { index: number }) {
       <path key={i} d="M4 28 13 8h4l-9 20Z" transform={'translate('+i*7+' 0)'}/>)}
     {index === 2 && [0,1,2].map(i =>
       <path key={i} d="m3 11 15-8 15 8-15 8z" transform={'translate(0 '+i*7+')'}/>)}
+    {index === 3 && <><rect x="8" y="16" width="20" height="15" rx="2"/><path d="M13 16v-5a5 5 0 0 1 9.7-1.7"/></>}
   </svg>;
 }

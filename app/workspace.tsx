@@ -4,32 +4,10 @@ import { useState } from 'react';
 import { Arrow, Emblem } from './ui';
 import { Ticket } from './cinema';
 import { families } from './families';
+import { screeningCode } from './chat/data';
 import './workspace.css';
 
 const threads = ['The Rain Room', 'Interview notes', 'Seat booking rules'];
-
-const openWeightsCode = `export function createScreening(seats = 40, price = 12) {
-  const bookings = new Map<string, { refunded: boolean }>();
-  return {
-    reserve(id: string) {
-      if (bookings.has(id)) return 'duplicate';
-      if (bookings.size >= seats) return 'full';
-      bookings.set(id, { refunded: false });
-      return 'reserved';
-    },
-    cancel(id: string) { return bookings.delete(id); },
-    refundIfDry(raining: boolean) {
-      if (raining) return 0;
-      let total = 0;
-      for (const booking of bookings.values()) {
-        if (booking.refunded) continue;
-        booking.refunded = true;
-        total += price;
-      }
-      return total;
-    },
-  };
-}`;
 
 const fastCode = `const canBook = (booked: number) => booked < 40;
 const refundIfDry = (raining: boolean, guests: number) => (raining ? 0 : guests * 12);`;
@@ -112,7 +90,7 @@ export function Workspace() {
                 <Label index={choice} beam="to"/>
                 {choice === 1 ? <pre tabIndex={0}><code>{fastCode}</code></pre>
                   : choice === 0 ? <p>{frontierText}</p>
-                  : <pre tabIndex={0}><code>{openWeightsCode}</code></pre>}
+                  : <pre tabIndex={0}><code>{screeningCode}</code></pre>}
               </div>
               {changes > 0 && <span key={changes} className="beam" ref={aim} aria-hidden="true"><i/></span>}
             </div>
@@ -127,7 +105,7 @@ export function Workspace() {
                 <Emblem index={i}/>{f.heading}
               </label>)}
             </fieldset>
-            <a className="link" href="/studio">Try it with your own numbers <Arrow/></a>
+            <a className="link" href="/chat#rain-room">Open this chat <Arrow/></a>
           </div>
         </div>
       </div>

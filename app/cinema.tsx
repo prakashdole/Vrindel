@@ -58,7 +58,7 @@ export function Cinema() {
       <h2 id="cinema-title">You made it rain.</h2>
       <p>One question became a plan, an invitation and a booking rule, across three models in one thread.</p>
       <div className="finale-actions">
-        <a className="button primary" href="/studio">Try the demo</a>
+        <a className="button primary" href="/chat">Try the demo</a>
         <button className="button secondary" onClick={() => {
           dialog.current!.showModal();
           if (!matchMedia('(prefers-reduced-motion: reduce)').matches) void play();
@@ -98,7 +98,7 @@ export function Cinema() {
           {state === 'playing' ? 'Pause' : state === 'finished' ? 'Replay' : state === 'failed' ? 'Retry video' : 'Play'}
         </button>
         <button aria-pressed={sound} onClick={toggleSound}>{sound ? 'Sound on' : 'Sound off'}</button>
-        <a href="/studio">Try the demo <Arrow direction="diagonal"/></a>
+        <a href="/chat">Try the demo <Arrow direction="diagonal"/></a>
       </div>
       <audio ref={audio} src="/motion/ambient.m4a" preload="none" loop
         onPlay={() => setSound(true)} onPause={() => setSound(false)}/>

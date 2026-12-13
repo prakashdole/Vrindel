@@ -22,7 +22,7 @@ function Hero() {
       <h1 id="hero-title">Switch models.<br/>Keep the thread.</h1>
       <p><span>Plan with one model, write with another.</span> <span>Your conversation comes with you.</span></p>
       <div className="hero-actions">
-        <a className="button primary" href="/studio">Try the demo</a>
+        <a className="button primary" href="/chat">Try the demo</a>
         <a className="link" href="#preview">See it switch <Arrow direction="down"/></a>
       </div>
     </div>

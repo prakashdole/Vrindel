@@ -42,6 +42,8 @@ export function Navigation() {
 
   const current = (href: string) => pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined;
   const link = ([href, title]: string[]) => <a href={href} key={href} aria-current={href[0] === '/' && href[1] !== '#' ? current(href) : undefined}>{title}</a>;
+  // The chat app has its own navigation.
+  if (pathname.startsWith('/chat')) return null;
   return <header className="bar" ref={header} onClick={event => {
     if ((event.target as Element).closest('a')) setExpanded(false);
   }}>
@@ -49,9 +51,7 @@ export function Navigation() {
       <Brand/>
       <nav className="bar-links" aria-label="Main">{links.map(link)}</nav>
       <div className="bar-actions">
-        {pathname === '/studio'
-          ? <a className="button secondary" href="/">Home</a>
-          : <a className="button primary" href="/studio">Try the demo</a>}
+        <a className="button primary" href="/chat">Try the demo</a>
         <button className="menu" ref={toggle} onClick={() => setExpanded(!expanded)}
           aria-expanded={expanded} aria-controls="resources" aria-label={expanded ? 'Close menu' : 'Open menu'}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -67,7 +67,9 @@ export function Navigation() {
 }
 
 export function Footer() {
-  const home = usePathname() === '/';
+  const pathname = usePathname();
+  const home = pathname === '/';
+  if (pathname.startsWith('/chat')) return null;
   return <footer className="colophon">
     <div className="wrap">
       <div className="signature">
@@ -82,7 +84,7 @@ export function Footer() {
           <a href={home ? '#home' : '#main'}>Back to top <Arrow direction="up"/></a>
         </div>
       </div>
-      <div className="col"><h2>Explore</h2><a href="/studio">Interactive demo</a><a href="/#preview">How it works</a>
+      <div className="col"><h2>Explore</h2><a href="/chat">Interactive demo</a><a href="/#preview">How it works</a>
         <a href="/#models">Model families</a><a href="/#plans">Pricing</a><a href="/#cinema">The Rain Room</a></div>
       <div className="col"><h2>Resources</h2><a href="/guides">Guides</a><a href="/about">About</a>
         <a href="/help">Help center</a><a href="/transparency">AI transparency</a></div>

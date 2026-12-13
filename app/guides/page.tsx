@@ -43,6 +43,6 @@ export default function Guides() {
           </div>)}
         </div>
       </section>)}
-    <a className="silver" href="/studio">Try the cinema demo <Arrow/></a>
+    <a className="silver" href="/chat">Try the demo <Arrow/></a>
   </main>;
 }
