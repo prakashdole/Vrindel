@@ -1,0 +1,17 @@
+:root {
+  color-scheme: dark;
+  font-size: clamp(100%, min(.9vw, 1.56svh), 200%);
+  --black: #000;
+  --ink: #f4f6fa;
+  --muted: #adb5c2;
+  --rule: rgb(205 222 248 / .16);
+  --blue: #83bdff;
+  --warning: #ff6267;
+  --display: var(--michroma), sans-serif;
+  --body: var(--manrope), sans-serif;
+  --container: 84rem;
+  --gutter: clamp(24px, 6vw, 96px);
+  --nav-inset: max(env(safe-area-inset-top), clamp(1rem, 3svh, 2.25rem));
+  --nav-clear: calc(var(--nav-inset) + 5.25rem);
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+}
