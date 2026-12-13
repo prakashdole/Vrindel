@@ -1,4 +1,18 @@
-# ABCDE / Model Router project handoff
+# VRINDEL / Model Router project handoff
+
+## VRINDEL redesign · 13 December 2026
+
+The active site is VRINDEL. The earlier ABCDE notes below are historical. The original site, runtime media and tests are preserved locally at Git tag `before-vrindel` (`faf72b0`). Use `git diff before-vrindel HEAD -- app scripts` to inspect changes. The source renders, local skills and caches are outside this repository. This handoff and the initial history contain local infrastructure details. Keep them private.
+
+- Run `npm run build`, `npm run typecheck` and `npm run start -- --hostname 127.0.0.1 --port 3000`. With Playwright available to Node and the server running, use `node scripts/check-landing.cjs` and `BROWSER=webkit node scripts/check-landing.cjs`. Set `NODE_PATH`, `PLAYWRIGHT_BROWSERS_PATH` and `SITE` if necessary.
+- Start at `/#intro` to play, scroll or skip the ribbon. The session preference `vrindel:unfolded` takes returning visits in this tab to the hero. Direct entries include `/#home`, `/#overview`, `/#preview`, `/#models`, `/#modes`, `/#plans` and `/#cinema`. Reduced motion uses a static hero and manually started film.
+- The header opens `/guides`, `/about`, `/help` and `/studio`. The studio uses prepared replies and local calculations. There are no live model requests, accounts, checkout or API endpoints. Use version-independent categories in product copy. The model examples live in `app/families.tsx`, with the separate Uncensored option in `app/page.tsx`.
+- The three ChatGPT-generated Rain Room scenes in `public/cinema/` have upscaled 3840×2160 landscape or 2160×3840 portrait masters and smaller responsive copies. The screening is a muted 1600×900 encode of the existing ribbon videos. The scroll animation still uses the original WebP frames and the opt-in ambient soundtrack.
+- Text in `app/[policy]/page.tsx` is draft only. Confirm operator, contacts, markets, ages, actual provider terms, data transfers, logging, training, retention, rights handling, commercial terms, cancellation, refunds and complaint channels before launch. Review the exact notices for the jurisdictions served. Prices, access levels and usage allowances are proposed. No jurisdiction or compliance status was assumed.
+
+Research references for the draft notices include [India’s Digital Personal Data Protection Rules](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf), [India’s Consumer Protection (E-Commerce) Rules](https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf), [ICO privacy notice guidance](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-be-informed/), [FTC guidance on AI privacy commitments](https://www.ftc.gov/policy/advocacy-research/tech-at-ftc/2024/01/ai-companies-uphold-your-privacy-confidentiality-commitments) and [European Commission AI transparency guidance](https://digital-strategy.ec.europa.eu/en/faqs/transparency-obligations-under-article-50-ai-act).
+
+## Historical ABCDE handoff
 
 Prepared on 13 December 2026 for a new Codex chat. The working directory is `/Users/apple/Documents/Projects/Model Router`. This document records the product brief, approved direction, actual implementation, asset history, and unfinished work. Inspect the live workspace before acting on status-sensitive details.
 

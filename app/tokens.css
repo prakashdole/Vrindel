@@ -1,17 +1,17 @@
 :root {
   color-scheme: dark;
-  font-size: clamp(100%, min(.9vw, 1.56svh), 200%);
-  --black: #000;
-  --ink: #f4f6fa;
-  --muted: #adb5c2;
-  --rule: rgb(205 222 248 / .16);
-  --blue: #83bdff;
-  --warning: #ff6267;
-  --display: var(--michroma), sans-serif;
-  --body: var(--manrope), sans-serif;
-  --container: 84rem;
-  --gutter: clamp(24px, 6vw, 96px);
-  --nav-inset: max(env(safe-area-inset-top), clamp(1rem, 3svh, 2.25rem));
-  --nav-clear: calc(var(--nav-inset) + 5.25rem);
-  --ease-out: cubic-bezier(.2,.8,.2,1);
+  font-size: clamp(100%, min(.92vw, 1.59svh), 200%);
+  --ink: #f4f7fc;
+  --muted: #aebaca;
+  --rule: rgb(207 225 255 / .17);
+  --blue: #90ccff;
+  --signal: #287bff;
+  --red: #ff7268;
+  --mark: var(--michroma), sans-serif;
+  --body: var(--instrument), Arial, sans-serif;
+  --width: 80rem;
+  --inset: clamp(1.25rem, 6vw, 7rem);
+  --safe: max(env(safe-area-inset-top), clamp(1rem, 2.8svh, 2rem));
+  --clear: calc(var(--safe) + 5rem);
+  --ease: cubic-bezier(.16, .82, .26, 1);
 }

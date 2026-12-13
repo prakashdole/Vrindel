@@ -1,15 +1,23 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { Navigation, Footer } from './shell';
 import './style.css';
 
-const display = localFont({ src: './fonts/michroma.woff2', variable: '--michroma' });
-const body = localFont({ src: './fonts/manrope.woff2', variable: '--manrope', weight: '200 800' });
+const mark = localFont({ src: './fonts/michroma.woff2', variable: '--michroma' });
+const sans = localFont({ src: './fonts/instrument.woff2', variable: '--instrument', weight: '400 700' });
 
 export const metadata: Metadata = {
-  title: 'ABCDE — Multi-model AI chat',
-  description: 'Explore Astra, Fable, Argan, GPT Soul and Opus in one AI chat workspace. Compare paid plans from $10.',
+  title: { default: 'VRINDEL — Switch models. Keep the thread.', template: '%s — VRINDEL' },
+  description: 'Explore multi-model AI chat with VRINDEL. Carry one idea across frontier, fast and open-weight AI models in a guided demo.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={display.variable + ' ' + body.variable}><body>{children}</body></html>;
+  return <html lang="en" className={mark.variable + ' ' + sans.variable}>
+    <body>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <Navigation/>
+      {children}
+      <Footer/>
+    </body>
+  </html>;
 }

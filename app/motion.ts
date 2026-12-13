@@ -9,7 +9,7 @@ function smooth(value: number, start: number, end: number) {
   return t * t * (3 - 2 * t);
 }
 
-export function animateLanding(root: HTMLElement) {
+export function animateLanding(root: HTMLElement, selectFamily: (index: number) => void) {
   const element = (selector: string) => root.querySelector<HTMLElement>(selector)!;
   const ribbon = sequence(root.querySelector<HTMLCanvasElement>('#ribbon')!, 'ribbon');
   const robot = sequence(root.querySelector<HTMLCanvasElement>('#robot')!, 'robot');
@@ -18,98 +18,107 @@ export function animateLanding(root: HTMLElement) {
   const story = element('.story');
   const figure = element('.figure');
   const artwork = element('.artwork');
+  const opening = element('.opening');
   const cue = element('.cue');
   const skip = element('.skip');
   const home = element('#home');
-  const navLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('nav a'));
-  let sectionTops: number[] = [];
-  let currentSection = -1;
-  const filament = element('.filament');
+  const composer = element('.composer');
+  const wire = root.querySelector<SVGSVGElement>('.wire')!;
+  const line = wire.querySelector('path')!;
+  const spark = wire.querySelector('circle')!;
   const sketch = element('.sketch');
+  const panel = element('.model-panel');
+  const preview = element('#preview');
+  const models = element('#models');
+  const modes = element('#modes');
   const portrait = matchMedia('(orientation: portrait)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let tick = 0;
   let heroDistance = 0;
-  const rows = Array.from(story.querySelectorAll('.catalog details'));
-  const panel = element('.model-panel');
   let storyTop = 0;
+  let previewTop = 0;
   let modeTop = 0;
   let rotationStart = 0;
   let rotationLength = 0;
-  let panelTop = 0;
-  let overflow = 0;
+  let scrollChoice = -1;
   let height = 0;
   let initialScale = 1;
   let aspectCorrection = 1;
   let displayed = 0;
   let previousTime = 0;
-  const seenKey = 'abcde:ribbon-seen';
   let seen = false;
-  try { seen = localStorage.getItem(seenKey) === '1'; }
-  catch { /* Storage is optional in private browsing. */ }
+  const seenKey = 'vrindel:unfolded';
+  try { seen = sessionStorage.getItem(seenKey) === '1'; }
+  catch { /* Visiting with storage disabled still plays the intro. */ }
 
   function showHome(open: boolean) {
     intro.classList.toggle('open', open);
     if (open && !seen) {
       seen = true;
-      try { localStorage.setItem(seenKey, '1'); }
-      catch { /* The intro still works without remembering the visit. */ }
+      try { sessionStorage.setItem(seenKey, '1'); }
+      catch { /* The optional preference lasts for this page only. */ }
     }
   }
 
   function drawEntrance(distance: number) {
-    // Collapse the lettering into one strand, reveal the stacked blades from
-    // their center, then hold the complete first frame before scrubbing.
-    const formation = fraction(distance, 0, height * .52);
-    const collapse = smooth(formation, 0, .32);
-    const spread = smooth(formation, .16, .86);
-    const fade = smooth(formation, .27, .63);
-    cue.style.transform = 'scale(' + (1 + .5 * collapse) + ',' + (1 - .96 * collapse) + ')';
-    cue.style.opacity = String(1 - smooth(formation, .15, .34));
-    cue.inert = formation > .34;
-    intro.classList.toggle('started', formation > .34);
-    filament.style.opacity = String(smooth(formation, .12, .31) * (1 - smooth(formation, .42, .86)));
-    filament.style.transform = 'scaleX(' + (.1 + spread * .9) + ')';
-    artwork.style.opacity = String(fade);
-    const edge = 6 + 47 * spread;
-    artwork.style.maskImage = formation >= .86 ? 'none' :
-      'linear-gradient(to right, transparent ' + (50 - edge) + '%, black ' +
-      (56 - edge) + '%, black ' + (44 + edge) + '%, transparent ' + (50 + edge) + '%)';
-
-    const playback = fraction(distance, height * .6, heroDistance);
-    const frame = 1 + Math.round((ribbonFrames - 1) * playback);
+    const formation = smooth(distance, 0, height * .52);
+    opening.style.opacity = String(1 - smooth(formation, .04, .7));
+    opening.inert = formation > .7;
+    const exit = (distance - storyTop) / height;
+    artwork.style.opacity = String((.58 + .42 * formation) * (1 - smooth(exit,-1,-.47)));
+    intro.style.setProperty('--depart', String(1 - smooth(exit,-1,-.64)));
+    const playback = fraction(distance, height * .52, heroDistance);
     const rotation = portrait.matches ? smooth(playback, .045, .35) : 0;
     const scale = initialScale + (1.02 - initialScale) * smooth(playback, .08, .7);
-    // Keep the bearings circular in the horizontal shot, then let the open
-    // ribbon follow the screen edges as the homepage comes into view.
     const correct = (aspectCorrection - 1) * (1 - smooth(playback, .08, .63));
     artwork.style.transform = 'rotate(' + 90 * rotation + 'deg) scale(' +
       scale + ',' + scale * (1 + correct) + ')';
-    showHome(playback === 1);
-    ribbon.seek(frame);
+    intro.style.setProperty('--arrive', String(smooth(playback, .83, 1)));
+    showHome(playback > .86);
+    ribbon.seek(1 + Math.round((ribbonFrames - 1) * playback));
+  }
+
+  function drawWire(y: number) {
+    const t = (y - storyTop) / height;
+    if (t <= -1 || t >= .33) {
+      wire.style.opacity = '0';
+      return;
+    }
+    // Use the rendered anchors so the strand lands on the optic on both axes,
+    // even after a portrait rotation or a text reflow.
+    const bar = composer.getBoundingClientRect();
+    const portraitBox = figure.getBoundingClientRect();
+    const x = bar.left + bar.width / 2;
+    const endX = portraitBox.left + portraitBox.width * .5;
+    const endY = portraitBox.top + portraitBox.height * .26;
+    const distance = endY - bar.bottom;
+    const curl = Math.min(window.innerWidth * .31, height * .37);
+    const progress = smooth(t, -1, .08);
+    line.setAttribute('d', `M${x} ${bar.bottom} C${x} ${bar.bottom + distance*.45} ${endX + curl} ${endY - distance*.54} ${endX} ${endY}`);
+    const at = line.getPointAtLength(line.getTotalLength() * progress);
+    spark.setAttribute('cx', String(at.x));
+    spark.setAttribute('cy', String(at.y));
+    line.style.strokeDashoffset = String(1 - progress);
+    wire.style.opacity = String(smooth(t,-1,-.86) * (1 - smooth(t,.08,.33)));
   }
 
   function draw(time: number) {
     tick = 0;
-    const y = Math.max(0, window.scrollY);
-    const section = sectionTops.filter(top => y + height * .4 >= top).length - 1;
-    if (section !== currentSection) {
-      navLinks[currentSection]?.removeAttribute('aria-current');
-      navLinks[section]?.setAttribute('aria-current', 'location');
-      currentSection = section;
+    if (reduced.matches) {
+      const mode = modes.getBoundingClientRect();
+      root.classList.toggle('scarlet', mode.top <= height * .4 && mode.bottom > height * .4);
+      return;
     }
-    if (reduced.matches) return;
-    if (y <= heroDistance + height * 1.7) {
-      // Dampen coarse mouse-wheel steps without intercepting native scroll.
+    const y = Math.max(0, window.scrollY);
+    if (y <= heroDistance + height * 1.68) {
+      // Let the wheel advance natively, easing only the frame displayed on canvas.
       const elapsed = Math.max(0, Math.min(34, time - previousTime));
       const difference = y - displayed;
-      if (Math.abs(difference) < .6 || y > heroDistance + height * .65) {
+      if (Math.abs(difference) < .6 || y >= heroDistance + height * .18 || y === 0) {
         displayed = y;
       } else {
-        // Keep a trackpad fling from skipping the initial transformation.
         const step = difference * (1 - Math.exp(-elapsed / 62));
-        const cap = height * elapsed / (displayed < height * .6 ? 530 : 320);
-        displayed += Math.min(step, cap);
+        displayed += Math.min(step, height * elapsed / 310);
         schedule();
       }
       drawEntrance(displayed);
@@ -119,27 +128,35 @@ export function animateLanding(root: HTMLElement) {
       ribbon.release();
     }
     previousTime = time;
-    if (y >= storyTop - height && y < modeTop + height * 2) {
-      const reveal = smooth(y, storyTop + .06 * height, storyTop + .84 * height);
+    drawWire(y);
+    if (y >= storyTop - height && y < modeTop + modes.offsetHeight + height) {
+      const reveal = smooth(y, storyTop + .08 * height, storyTop + .83 * height);
       const turn = fraction(y, rotationStart, rotationStart + rotationLength);
-      const red = smooth(y, modeTop - .54 * height, modeTop - .08 * height);
-      // Give an expanded example room without pushing the title behind the fixed portrait.
-      const lift = Math.min(overflow, Math.max(0, y - panelTop), Math.max(0, modeTop - y));
-      story.style.setProperty('--lift', lift + 'px');
-      story.style.setProperty('--fill', String(smooth(reveal, 0, .68)));
+      const red = smooth(y, modeTop - .51 * height, modeTop - .05 * height);
+      const phase = Math.min(2, Math.floor(turn * 3));
+      // A manual choice lasts until the visitor crosses the next family boundary.
+      if (phase !== scrollChoice) {
+        selectFamily(phase);
+        scrollChoice = phase;
+      }
+      const project = smooth(y, previewTop - .72*height, previewTop - .06*height);
+      story.style.setProperty('--fill', String(reveal));
       story.style.setProperty('--rise', (1 - smooth(reveal, .18, .96)) * 110 + '%');
+      story.style.setProperty('--project', String(project));
+      story.style.setProperty('--ticket', String(smooth(y, previewTop - .4*height, previewTop)));
       story.style.setProperty('--red', String(red));
-      story.style.setProperty('--zoom', String(1 + .14 * red));
-      rows.forEach((row, i) => row.classList.toggle('active',
-        i === Math.min(rows.length - 1, Math.floor(turn * rows.length))));
-
-      robot.seek(124 - Math.round(turn * 123));
+      story.style.setProperty('--zoom', String(1 + .21 * red));
+      story.style.setProperty('--flash', String(4 * reveal * (1 - reveal)));
+      story.style.setProperty('--dim', String(1 - 2.4 * red * (1-red)));
+      root.classList.toggle('scarlet', red > .45 && y < modeTop + .8 * height);
+      robot.seek(124 - Math.round(22 * project + 101 * turn));
       const radius = 106 * reveal;
       sketch.style.maskImage = 'radial-gradient(circle at 50% 28.8%, transparent ' +
         (radius - 6) + '%, black ' + radius + '%)';
       sketch.style.opacity = String(1 - fraction(reveal, .78, 1));
-      figure.style.opacity = String(fraction(y, storyTop - .85 * height, storyTop - .18 * height));
+      figure.style.opacity = String(fraction(y, storyTop - .88 * height, storyTop - .2 * height));
     } else {
+      root.classList.remove('scarlet');
       robot.release();
     }
   }
@@ -149,45 +166,63 @@ export function animateLanding(root: HTMLElement) {
     tick = 0;
     root.classList.toggle('motion', !reduced.matches);
     height = stage.offsetHeight;
-    sectionTops = navLinks.map(link => element(link.hash).getBoundingClientRect().top + window.scrollY);
     if (reduced.matches) {
       ribbon.release();
       robot.release();
-      cue.inert = false;
-      cue.removeAttribute('style');
       artwork.removeAttribute('style');
       intro.classList.remove('open');
+      root.classList.remove('scarlet');
+      intro.removeAttribute('style');
       story.removeAttribute('style');
       sketch.removeAttribute('style');
       figure.removeAttribute('style');
-      panel.removeAttribute('style');
-      rows.forEach(row => row.classList.remove('active'));
       draw(performance.now());
       return;
     }
     heroDistance = home.offsetTop - height * .26;
-    storyTop = story.getBoundingClientRect().top + window.scrollY;
-    modeTop = element('#modes').getBoundingClientRect().top + window.scrollY;
-    // Keep the portrait still until the model heading is pinned. Stop before it unpins.
-    overflow = getComputedStyle(panel).position === 'sticky' ? Math.max(0, panel.offsetHeight - height) : 0;
-    panel.style.setProperty('--panel-offset', -overflow + 'px');
-    panelTop = element('#models').getBoundingClientRect().top + window.scrollY;
-    rotationStart = panelTop + height * .08;
-    rotationLength = Math.max(.5 * height, modeTop - rotationStart - height * 1.08);
+    const top = (node: HTMLElement) => node.getBoundingClientRect().top + window.scrollY;
+    storyTop = top(story);
+    modeTop = top(modes);
+    previewTop = top(preview);
+    panel.style.setProperty('--panel-offset', Math.min(0, height - panel.offsetHeight) + 'px');
+    rotationStart = top(models) + height * .05;
+    rotationLength = Math.max(.5 * height, modeTop - rotationStart - Math.max(height, panel.offsetHeight));
     initialScale = portrait.matches ? window.innerWidth / height : 1;
     aspectCorrection = (9 / 16) * Math.max(window.innerWidth, height) / Math.min(window.innerWidth, height);
     const pixels = window.devicePixelRatio;
-    const longest = Math.max(window.innerWidth, height);
-    ribbon.resize(longest * Math.min(pixels, portrait.matches ? 1.7 : 2));
+    ribbon.resize(Math.max(window.innerWidth, height) * Math.min(pixels, portrait.matches ? 1.7 : 2));
     robot.resize(figure.offsetWidth * pixels);
     displayed = window.scrollY;
     draw(performance.now());
   }
+
   function schedule() {
     if (!tick) tick = requestAnimationFrame(draw);
   }
+  let playback = 0;
+  function stopPlayback() {
+    cancelAnimationFrame(playback);
+    playback = 0;
+  }
+  function playIntro(event: Event) {
+    event.preventDefault();
+    if (reduced.matches || playback) return;
+    const from = window.scrollY;
+    const start = performance.now();
+    function advance(time: number) {
+      const t = fraction(time - start, 0, 6800);
+      window.scrollTo({ top: from + t * (home.offsetTop - from), behavior: 'instant' });
+      if (t < 1) playback = requestAnimationFrame(advance);
+      else {
+        stopPlayback();
+        home.focus({preventScroll:true});
+      }
+    }
+    playback = requestAnimationFrame(advance);
+  }
   function skipIntro(event: Event) {
     event.preventDefault();
+    stopPlayback();
     cancelAnimationFrame(tick);
     displayed = home.offsetTop;
     home.scrollIntoView({behavior:'instant'});
@@ -196,20 +231,24 @@ export function animateLanding(root: HTMLElement) {
   }
   function reflect(event: PointerEvent) {
     if (event.pointerType !== 'mouse' || reduced.matches) return;
-    const glass = (event.target as Element).closest<HTMLElement>('.glass');
+    const glass = (event.target as Element).closest<HTMLElement>('.glass, .ticket, .stage');
     if (!glass) return;
     const box = glass.getBoundingClientRect();
-    glass.style.setProperty('--light-x', event.clientX - box.left + 'px');
-    glass.style.setProperty('--light-y', event.clientY - box.top + 'px');
+    const x = (event.clientX - box.left) / box.width;
+    const y = (event.clientY - box.top) / box.height;
+    glass.style.setProperty('--light-x', x * 100 + '%');
+    glass.style.setProperty('--light-y', y * 100 + '%');
+    glass.style.setProperty('--tilt-x', (x - .5) * 7 + 'deg');
+    glass.style.setProperty('--tilt-y', (.5 - y) * 7 + 'deg');
   }
-  // WebKit can restore scrollY=0 after reloading a section link. Position the
-  // document after the initial layout, leaving Back and Forward to the browser.
-  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+
+  // WebKit may restore scrollY=0 after reloading a section link.
   function alignSection() {
-    document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior: 'instant'});
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
     displayed = window.scrollY;
     schedule();
   }
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
   if (navigation?.type !== 'back_forward') {
     if (location.hash) {
       if (document.readyState === 'complete') alignSection();
@@ -220,22 +259,26 @@ export function animateLanding(root: HTMLElement) {
   }
   measure();
   const layout = new ResizeObserver(measure);
-  layout.observe(panel);
-  layout.observe(element('#models'));
-  layout.observe(element('.process'));
-  layout.observe(element('#preview'));
-  layout.observe(element('#modes'));
+  [panel, models, element('.process'), preview, modes].forEach(node => layout.observe(node));
+  const interrupts = ['wheel','touchstart','pointerdown','keydown','hashchange','resize'];
+  interrupts.forEach(type => window.addEventListener(type, stopPlayback, {passive:true}));
+  reduced.addEventListener('change', stopPlayback);
+  cue.addEventListener('click', playIntro);
   skip.addEventListener('click', skipIntro);
-  root.addEventListener('pointermove', reflect);
+  document.addEventListener('pointermove', reflect);
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', measure);
   reduced.addEventListener('change', measure);
   return () => {
     cancelAnimationFrame(tick);
+    stopPlayback();
+    interrupts.forEach(type => window.removeEventListener(type, stopPlayback));
+    reduced.removeEventListener('change', stopPlayback);
     layout.disconnect();
     window.removeEventListener('pageshow', alignSection);
+    cue.removeEventListener('click', playIntro);
     skip.removeEventListener('click', skipIntro);
-    root.removeEventListener('pointermove', reflect);
+    document.removeEventListener('pointermove', reflect);
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', measure);
     reduced.removeEventListener('change', measure);
