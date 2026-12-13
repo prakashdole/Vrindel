@@ -1,0 +1,33 @@
+.plans { padding-block: clamp(5rem, 10vw, 9rem) }
+.plans header { margin-bottom: 48px }
+.plans h2 { font-size: clamp(2.25rem, 4.5vw, 3.5rem); letter-spacing: -.035em }
+.plans header p { margin-top: 16px; max-width: 52ch; font-size: 1.125rem; color: var(--ink-2) }
+.plan-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden }
+.plan-table th:first-child, .plan-table thead td { width: 34% }
+.plan-table th, .plan-table td { padding: 20px 24px; text-align: left; font-size: .9375rem; color: var(--ink); vertical-align: top; overflow-wrap: anywhere }
+.plan-table tbody th { font-weight: 400; color: var(--ink-2) }
+.plan-table tbody th, .plan-table tbody td { border-top: 1px solid var(--line) }
+.plan-table thead th { font-weight: 400 }
+.plan-table .pro { background: var(--surface-2) }
+.plan-table thead .pro { box-shadow: inset 0 1px 0 var(--accent) }
+.plan-table .no { color: var(--ink-3) }
+.plan-name, .plan-price, .plan-line { display: block }
+.plan-name { font-size: 1.125rem; font-weight: 500 }
+.plan-price { margin-block: 8px; font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 500; letter-spacing: -.035em; line-height: 1.04; font-variant-numeric: tabular-nums }
+.plan-line { font-size: .875rem; color: var(--ink-2) }
+.plan-actions { display: flex; gap: 24px; align-items: center; margin-top: 32px }
+.plan-terms { margin-top: 16px; max-width: 60ch; font-size: .8125rem; color: var(--ink-3) }
+/* Phones: each feature name spans the row, with the Core and Pro values side by side under it. */
+@media (max-width: 640px) {
+  .plan-table, .plan-table :is(thead, tbody) { display: block }
+  .plan-table tr { display: grid; grid-template-columns: 1fr 1fr }
+  .plan-table thead td { display: none }
+  .plan-table th, .plan-table td { padding: 4px 16px 16px }
+  .plan-table th:first-child { width: auto }
+  .plan-table thead th { padding-top: 20px }
+  .plan-table tbody th { grid-column: 1 / -1; padding-top: 16px; font-size: .875rem }
+  .plan-table tbody td { border-top: 0 }
+  .plan-table tbody .pro { background: none }
+  .plan-price { font-size: clamp(2rem, 9vw, 2.5rem) }
+  .plan-line { font-size: .8125rem }
+}

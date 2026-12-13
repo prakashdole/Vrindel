@@ -1,163 +1,122 @@
----
-version: alpha
-name: VRINDEL
-description: Proposed direction for fork-1-vrindel. Folding steel lettering above one editable conversation.
-colors:
-  stage: "#000000"
-  ink: "#F4F7FC"
-  blue: "#90CCFF"
-  paper: "#F1F2EE"
-  paper-ink: "#151719"
-  paper-muted: "#555B60"
-  paper-rule: "#C6C9C6"
-  primary: "#1452C8"
-typography:
-  mark:
-    fontFamily: Michroma
-    fontWeight: 400
-    fontSize: 16px
-    letterSpacing: 0.045em
-  title:
-    fontFamily: Instrument Sans
-    fontWeight: 530
-    fontSize: 66px
-    lineHeight: 1.04
-    letterSpacing: -0.045em
-  summary:
-    fontFamily: Instrument Sans
-    fontWeight: 510
-    fontSize: 40px
-    lineHeight: 1.2
-    letterSpacing: -0.03em
-  reply:
-    fontFamily: Instrument Sans
-    fontSize: 24px
-    fontWeight: 480
-    lineHeight: 1.32
-    letterSpacing: -0.022em
-  body:
-    fontFamily: Instrument Sans
-    fontSize: 16px
-    fontWeight: 450
-    lineHeight: 1.45
-  label:
-    fontFamily: Instrument Sans
-    fontSize: 14px
-    fontWeight: 450
-    lineHeight: 1.45
-spacing:
-  measure: 1240px
-  gutter: 24px
-  target: 44px
-rounded:
-  control: 5px
-motion:
-  model-switch:
-    duration: 200ms
-    timingFunction: cubic-bezier(0.16, 0.82, 0.26, 1)
-components:
-  try-demo:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.stage}"
-    rounded: "{rounded.control}"
-    height: "{spacing.target}"
-  stage-link-hover:
-    backgroundColor: "{colors.stage}"
-    textColor: "{colors.blue}"
-  reply:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.paper-ink}"
-    typography: "{typography.reply}"
-  note:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.paper-muted}"
-    typography: "{typography.label}"
-  thread-line:
-    backgroundColor: "{colors.paper-rule}"
-    width: 1px
-  selected-model:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.primary}"
----
+# DESIGN.md · VRINDEL · v3
 
-## Overview
+Contract for the VRINDEL redesign on branch `vrindel-redesign`. It replaces the alpha DESIGN.md on `fork-1-vrindel`. Pages are rebuilt one at a time, homepage first. Pages not yet rebuilt keep the legacy styles marked in `app/style.css`.
 
-VRINDEL is a guided preview of switching AI models in one conversation. This design for `fork-1-vrindel` makes the same idea visible twice. In the title, **MODELS** changes while **KEEP THE THREAD.** stays still. In the example, the answer changes while the brief stays put. The demo uses prepared replies and local calculations.
+## 0. What is true today
+- VRINDEL is one chat where each reply can come from a different AI model, and the whole conversation carries over.
+- The site is a marketing page. Replies are prepared examples. There are no accounts, live models, checkout or free tier.
+- No number, model name, speed, context size, retention promise or quote appears unless the owner confirmed it (§9). A missing fact is left out. It is never invented or written as "pending".
 
-[Open the interactive study](design/vrindel/preview.html) and choose **Compare artwork** to inspect the six poses. Use **A · Headline** for the homepage. It explains the product in the space the wordmark alone would occupy. The study covers the opening and the example. Keep its frame picker and study footer out of the shipped page.
+## 1. Direction
+- Product: switch AI models mid-conversation without re-explaining anything.
+- Character: exact, mechanical, quietly theatrical.
+- World: machined steel and cable on black. Blue and red appear in the artwork only as work lights, never as UI glow.
+- Rich places: the hero ribbon, the workspace and the Rain Room finale. Two supporting steel shots (the guides strip and the guard) sit in their own sections and add no colour except the guard's red line.
+- Signature: a 1px thread line joins the replies in the workspace. When the model changes, one point of light travels along it.
+- Identity test: with every image removed, the page must still read as VRINDEL (thread line, workspace, type, wordmark).
 
-## Colors
+## 2. Colour (all in `app/tokens.css`; no hex values in component CSS)
+| Token | Value | Use |
+|---|---|---|
+| `--canvas` | `#08090A` | page background |
+| `--surface-1` | `#0F1012` | app window, table, footer |
+| `--surface-2` | `#16171A` | hover, selected row, Pro column |
+| `--surface-3` | `#1E2024` | inputs, composer, code blocks, keycaps |
+| `--line` | `rgb(255 255 255 / .08)` | dividers and borders |
+| `--line-strong` | `rgb(255 255 255 / .14)` | input and secondary button borders |
+| `--edge` | `inset 0 1px 0 rgb(255 255 255 / .06)` | top highlight on raised surfaces |
+| `--ink` | `#F4F4F5` | main text |
+| `--ink-2` | `#A1A1AA` | secondary text |
+| `--ink-3` | `#8A8A94` | meta text (at least 4.77:1 on every dark surface) |
+| `--accent` | `#287BFF` | selected-model marker, focus ring, thread light, Pro column top line |
+| `--red` | `#FF7268` | the Uncensored rule only |
 
-Give the lettering a black stage that meets its black margins without a seam. Cut directly to warm white paper for the conversation. Keep the paper through the model list, plans and footer. Both surfaces belong on the same page.
+- The accent is always a line, a ring or a point. Never a filled button, a large surface, or text on a blue fill (white on `#287BFF` is 3.56:1).
+- No gradients on text or surfaces, no glows, no coloured shadows, no colour blobs, no glass except the nav blur.
+- Artwork drawn on black uses an edge `mask-image` fade so no seam shows against `--canvas`.
+- The whole homepage is dark. A light section is deferred.
 
-Carry the single blue wire into the selected model’s underline. Use pale blue for focus on black and deep blue for focus on paper. Keep the price, plan names and ordinary links in ink. The pale rule connects turns and separates rows. It carries no meaning by itself.
+## 3. Type
+- Instrument Sans (`app/fonts/instrument.woff2`) for headlines and body.
+- Mono: the system stack in `--mono` for model labels, meta and code. No web font.
+- Michroma only for the VRINDEL wordmark. No other families. The ticket's serif italic title is the one exception, because it is a story prop.
+- Sizes: 12 / 13 / 14 / 16 / 18 / 22 / 28 / 40 / 56 / 80 / 96 px. Body 16–18. Hero 80–96 desktop, 44–52 phone.
+- Weights: 400 body, 500 headlines, 600 buttons only.
+- Letter spacing: −0.035em at 56px and above, −0.02em at 28–48px, 0 below.
+- Line height: 1.04 display, 1.5 body.
+- Labels are sentence case, never uppercase or spaced out. Numbers use `tabular-nums`.
+- The "X. Y." slogan pattern appears once, in the hero.
 
-## Typography
+## 4. Space, shape, layout
+- Spacing and component sizes are multiples of 4px. Section padding 128–160px desktop, 80–96px phone.
+- Corners: 4px badges, 6px buttons and inputs, 10px cards and code blocks, 14px app window. Inner corner = outer corner − padding. No pills.
+- Container: 1200px max (`--width`), side margins `--inset`. At 1920 only the margins grow.
+- Depth from surface steps and hairlines. No drop shadows.
+- No two sections in a row share a layout.
+- Anchors scroll to 80px below the top (`scroll-padding-top`).
 
-Use the [finished headline](design/vrindel/headline/03-set.png) as the reference for the title. Each broad face folds over thinner steel leaves. A black bearing sits in the crook of the K and a silver bearing ends each sentence. Preserve the open counters, the word spaces and both stops. Keep the two outside strokes of the M visible throughout the turn.
+## 5. Components
+**Nav.** Fixed full-width bar, 60px, `rgb(8 9 10 / .82)` with a 12px blur and a bottom hairline. Wordmark left; Product, Models, Pricing, Guides centred; the primary action right. On phones: wordmark, primary action and a menu button that opens a solid `--surface-1` panel. No sound control in the nav.
 
-Keep **Switch models. Keep the thread.** as one real heading in reading order. Give the art an empty text alternative. When the art fails, forced colors are active or the lettering becomes hard to read, show the live heading. Keep it legible before media decodes.
+**Buttons.** `.button.primary`: `--ink` fill, `--canvas` text, 44px tall, 6px corners. `.button.secondary`: `--surface-2` with a `--line-strong` border. Hover changes colour only; press scales to .96; focus shows an instant 2px accent ring. One primary action per screen; it may appear in both nav and hero.
 
-Use the local Instrument Sans for every working control, answer and reading page. Set the answer a step larger than the plan. Keep counts and prices tabular. Use Michroma for the small VRINDEL signature and stub. The ticket can carry its existing italic title. Keep brushed metal out of paragraphs, navigation and prices.
+**Segmented control.** `--surface-3` track, 8px outer and 4px inner corners. The selected segment is `--surface-2` with a hairline and a 2px accent underline. Native radio inputs.
 
-## Layout
+**App window.** `--surface-1`, 14px corners, 1px `--line` border. Header: thread title plus "Example conversation · prepared replies" in `--ink-3`. Desktop shows a thread list on the left; phones show the thread only.
 
-| Area | Wide screen | Narrow screen |
-| --- | --- | --- |
-| Header | Align the V and name with the left edge of the headline. Put Models, Plans and Try demo at the right. Scroll the header away with the page. | Keep the brand and Try demo on one line. Retain Models and Plans as named sections below the example. |
-| Title | Set the two lines flush left across the measure. Let the wire reach both window edges. Put one sentence beneath. | Retain the whole line width and trim the black space above and below. Use the settled pose. |
-| Example | The ticket and its inputs take about two fifths of the width. Align the ticket’s top with the opening answer on the right. | On tablets put the controls beside the ticket. On phones shorten the ticket to a strip, then place the paired controls above the thread. |
-| Reference material | Follow the example with model families, fewer filters, proposed plans and a compact footer. | Keep the same order. Use rows with native disclosure controls for additional detail. |
+**Handoff divider.** Mono, `--ink-3`, sitting on the thread line: "Switched to <family> · carried: <the concrete facts that survived>". Never a token count, a speed or a generic "context carried".
 
-On short laptops, take space from the black margins and section padding first. Keep the model selector and the first complete answer visible at 1280 × 720. At 390 × 844 the ticket, both values, selector and default reply should fit without a preliminary swipe. At smaller sizes let the page grow naturally.
+**Price table.** One table, two plan columns, rows aligned. Pro column on `--surface-2` with the 1px accent top line. One action row under the table (§9).
 
-## Elevation & Depth
+**Ticket.** Flat, no tilt or hover lift. Appears inside the Fast reply and at the finale only.
 
-Let the metal supply the depth. Keep the working area flat and use a line through the turns instead of stacking bubbles on translucent panels. The only image within the example is the Rain Room exterior printed on the ticket. Keep the ticket level, with a perforated price stub. Leave the robot portrait, colored eye and four-sided ribbon frame out of the reading path. Their joints, folded blades and fine blue line now form the type.
+## 6. Homepage, in order
+1. **Hero** (`#home`, `#intro`). Headline "Switch models. Keep the thread." Line: "Plan with one model, write with another. Your conversation comes with you." Primary "Try the demo" (`/studio`) and secondary link "See it switch" (`#preview`). The finished ribbon frame sits behind at .58 opacity; text sits in its empty centre.
+2. **Workspace** (`#preview`). Heading, one line, then the full app window playing §6a. The visitor re-picks the model for the last turn.
+3. **Thread** (`#overview`, `#models`). The guides strip, scrubbed by scroll: the plain ribbon is your conversation, and each guide is a model family that gives it a new finish (Frontier matte, Fast polished, Open weights black). Four columns line up under the strip: Your conversation, Frontier, Fast, Open weights.
+4. **Uncensored** (`#modes`). The guard shot, scrubbed by scroll: the shutter opens and a red line of light falls on the ribbon. Text on the empty left: a short red rule, "Uncensored", what it is, the responsibility notice and the Acceptable use link.
+5. **Plans** (`#plans`). The table from §5.
+6. **Finale** (`#cinema`). The pull-back from rain on the roof to the Rain Room exterior, scrubbed as the section rises into view, ending on the exterior still. "You made it rain." with "Try the demo" and "Take your seat" (opens the film).
+7. **Footer.** Brand, links in four groups, copyright.
 
-## Shapes
+## 6a. Workspace transcript (prepared text)
+- You: What if I opened a cinema that only runs when it rains?
+- Frontier: Start with a 40-seat indoor room. Watch the forecast, release tickets the morning rain is due, and offer a refund or first pick on the next rainy night if it stays dry.
+- Switched to Fast · carried: 40 seats, morning ticket release, refund rule
+- You: Give it a name and write the invitation.
+- Fast: The Rain Room. Forty seats. One screening. Doors open with the first drop. (the ticket renders below)
+- Switched to Open weights · carried: 40 seats, $12 ticket, refund rule
+- You: Turn the booking rules into code.
+- Last reply, re-pickable:
+  - Open weights (default): the tested `createScreening` function.
+  - Frontier: "Three rules cover it. A guest holds one seat at most, bookings stop at 40, and a dry night refunds each guest $12 once. I'd write tests for those three before any code."
+  - Fast: a two-line version (`canBook`, `refundIfDry`).
 
-Use the control radius for buttons, the follow-up selector and the ticket edge. Reserve circles for the physical bearings, the perforations and the two points on the conversation line. Use a straight underline and native radio selection for the chosen family.
+## 7. Imagery and motion
+- Media: `public/motion/reveal-1920.mp4` (hero, 4.4 s), `guides-1280/` (319 frames), `guard-1280/` (107), `pullback-1280/` (208). 4K upscales add `-1920`/`-3840` folders later.
+- Hero film plays once, muted, on the first visit in a tab. The headline fades in at 1.9 s while the ribbon clears the centre. Returning visits, reduced motion, a section link or a slow start show the still and the text at once.
+- Scrubbed shots never pin the page. Progress follows the section's position in the viewport.
+- Robot: not on the homepage. Its frames stay in `public/motion/robot-*`.
+- Motion budget: 150 ms feedback, 250 ms state changes, 400 ms entrances, one curve `--ease`. Only transform and opacity animate. No loops, no hover lifts, no tilt.
+- With reduced motion every shot shows its final frame as a still. The page must look finished with all motion off.
 
-## Motion
+## 8. Copy
+- Use this product's own nouns. Every headline must fail the "swap in a competitor's logo" test.
+- No hype words, no exclamation marks, no "AI-powered".
+- Draft status lives in one terms line under pricing and on the policy pages.
 
-Follow [the H3 shot brief](ANIMATION.md) for the single title movement. Offer **Play title** next to the caption only when the film exists. The title stays readable at rest, during the turn and on the first visit. Never make scrolling, waiting for a download or enabling sound a condition of reaching the example.
+## 9. Owner inputs and the defaults used until answered
+| Input | Default |
+|---|---|
+| Primary action | "Try the demo" → `/studio` |
+| Sign-up or waitlist destination | none, so pricing has one action row (Try the demo, Billing details) instead of per-plan buttons |
+| Allowance sizes and billing interval | rows say "Monthly allowance" vs "No allowance cap"; the terms line says sizes and the interval come before sales open |
+| Model and provider names | categories only (Frontier, Fast, Open weights) |
+| FAQ | omitted |
 
-Move only the underline when the visitor changes models. Replace the prepared answer immediately and announce the complete answer once. Leave the original plan, selected question, values, focus and scroll position in place. With reduced motion, place the underline immediately and use a still.
+## 10. Banned
+Scroll gates and intro screens · scroll-jacking and pinning · robots and mascots on the homepage · glass except the nav · gradient text · glows and colour blobs · decorative wavy lines · coloured left-border callouts · floating pill nav · pill shapes · pure `#000` page background · emoji icons · uppercase spaced-out labels · filled accent buttons · invented numbers, speeds, quotes or logos · fake telemetry or streaming · extra font families.
 
-## Components
-
-### First screen
-
-Use the line “Choose a different AI model for the next reply without repeating your brief.” Keep **Try demo** as the primary action. On the homepage it leads to the working example at `#preview`. From other pages it leads to `/studio`. Keep the home link, skip link and existing section destinations usable, including old intro links that now land on the readable title.
-
-### One editable conversation
-
-Show **Prepared replies** beside the first turn. Match the studio’s range of 20–100 seats in steps of four and $4–$32 per ticket in steps of two. Reflect edits in the ticket price, plan and answer together.
-
-| Turn | Initial content |
-| --- | --- |
-| Frontier | Sell 40 seats at $12 each. The film starts when it rains. |
-| You | Write the invitation. |
-| Reply with | Frontier, **Fast**, Open weights |
-| Fast | Join us at The Rain Room. Doors open with the first drop. Just 40 seats at $12 each. |
-
-Offer “Estimate ticket sales.” and “What if it stays dry?” in the same question control. For a quick check, set 44 seats at $14. A sellout brings in $616. Frontier can compare that with $462 at three-quarters attendance, Fast can give the multiplication, and Open weights can explain the capacity cap. Changing the model alone must never change the total.
-
-### Models and plans
-
-Use a single list of jobs the visitor has just seen. Pair Frontier with comparing outcomes, Fast with a short invitation and Open weights with the booking rule. Describe the separate fewer-filter option in plain text near the list. Keep the responsibility notice and link to `/acceptable-use`.
-
-Label the comparison **Proposed plans**. Align Core ($10) and Pro ($30) against shared rows for model families, the separate option and planned API access. Only Pro lists the API. Follow the comparison with **Try demo** and **Billing details**. Keep billing intervals, usage promises, named providers, signup and purchase actions off the page until confirmed and available.
-
-### The rest of the site
-
-Keep the Rain Room film optional at `#cinema` and identify it as the example’s film. Offer playback and sound controls there. Keep sound off until requested, preserve pause, retry and Escape, and return focus to the trigger when the film closes. End with the product links.
-
-Share the same question, inputs and family names with `/studio`. Keep guides, about, help and policy pages on paper, in a single readable column with real headings. Preserve draft notices. Match help and storage copy to the eventual playback behavior before publishing.
-
-## Do's and Don'ts
-
-- Make the next reply visibly different and keep the previous turn stable. A model selection belongs to the visitor. Scrolling cannot change it.
-- Keep the example honest about local calculations. Omit pretend streaming, performance readouts and account controls.
-- Preserve keyboard operation, a visible focus ring and usable text at enlarged sizes. Verify that the title can fail to load without taking the demo with it.
+## 11. Workflow
+- One page at a time. After each page: screenshots at 390, 768, 1280, 1440 and 1920, fix the worst three problems, typecheck, build, commit, then wait for the owner's go-ahead.
+- Order: homepage, `/studio`, `/guides`, `/about` (the robot's one appearance), `/help`, policy pages.

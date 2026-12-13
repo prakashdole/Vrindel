@@ -1,0 +1,64 @@
+.workspace { padding-block: clamp(5rem, 10vw, 9rem) }
+.workspace-head { margin-bottom: 48px }
+.workspace-head h2 { font-size: clamp(2.25rem, 4.5vw, 3.5rem); font-weight: 500; letter-spacing: -.035em }
+.workspace-head p { max-width: 52ch; margin: 16px 0 0; font-size: 18px; color: var(--ink-2) }
+
+.window { display: grid; grid-template-columns: 240px minmax(0, 1fr); overflow: hidden; background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-window); box-shadow: var(--edge) }
+
+.threads { padding: 16px 12px; border-right: 1px solid var(--line) }
+.threads-label { margin: 0 0 8px; padding: 0 12px; font-size: 13px; color: var(--ink-3) }
+.threads ul { margin: 0; padding: 0; list-style: none }
+.threads li { display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: var(--r-control); font-size: 14px; color: var(--ink-2) }
+.threads li[aria-current="true"] { background: var(--surface-2); color: var(--ink) }
+
+.pane { min-width: 0; padding: 32px 40px 24px }
+.pane-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line) }
+.pane-head h3 { margin: 0; font-size: 16px; font-weight: 500; letter-spacing: 0 }
+.pane-head span { font-size: 13px; color: var(--ink-3) }
+
+.chat { display: flex; flex-direction: column; gap: 24px; max-width: 46rem }
+.stream { position: relative; display: flex; flex-direction: column; gap: 24px }
+.stream::before { content: ''; position: absolute; left: 3px; top: 12px; bottom: 0; width: 1px; background: var(--line-strong) }
+
+.user { align-self: flex-end; max-width: 80%; margin: 0; padding: 12px 16px; border-radius: var(--r-card); background: var(--surface-3); font-size: 16px; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere }
+.turn, .handoff { position: relative; padding-left: 28px; min-width: 0 }
+.turn { display: flex; flex-direction: column; gap: 16px }
+.turn p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink) }
+.label { display: flex; align-items: center; gap: 8px; height: 24px; font-family: var(--mono); font-size: 13px; color: var(--ink-2) }
+.label .emblem { width: 16px; height: 16px; color: var(--ink-3) }
+.node { position: absolute; left: 0; top: 8px; width: 7px; height: 7px; box-sizing: border-box; border-radius: 50%; background: var(--surface-1); border: 1px solid var(--line-strong) }
+.handoff { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-height: 24px; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--ink-3) }
+.handoff span:nth-of-type(2) { color: var(--ink-2) }
+.handoff .node { top: 8px }
+
+.ticket-wrap { max-width: 22rem }
+
+.workspace pre { margin: 0; padding: 16px; overflow-x: auto; tab-size: 2; border-radius: var(--r-card); background: var(--surface-3); font-family: var(--mono); font-size: 13px; line-height: 1.6; color: var(--ink-2) }
+.workspace pre code { font: inherit }
+
+.beam { position: absolute; left: .5px; top: 0; width: 6px; height: 6px; pointer-events: none; animation: workspace-travel 600ms var(--ease) both }
+.beam i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent) }
+@keyframes workspace-travel {
+  from { transform: translateY(0); opacity: 1 }
+  80% { opacity: 1 }
+  to { transform: translateY(var(--travel, 0px)); opacity: 0 }
+}
+@media (prefers-reduced-motion: reduce) { .beam { display: none } }
+
+.composer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface-2) }
+.composer-text { font-size: 14px; color: var(--ink-2) }
+.composer .link { margin-left: auto }
+
+@media (max-width: 760px) {
+  .window { grid-template-columns: minmax(0, 1fr) }
+  .threads { display: none }
+  .pane { padding: 20px 16px 16px }
+  .user { max-width: 90% }
+  .workspace pre { font-size: 12px }
+  .composer { flex-direction: column; align-items: stretch }
+  .composer .link { margin-left: 0; align-self: flex-start }
+  /* One row of three, never two plus one. */
+  .composer .segmented { display: flex; flex-wrap: nowrap }
+  .composer .segmented label { flex: 1 1 auto; justify-content: center; padding-inline: 8px }
+}
+@media (max-width: 440px) { .composer .segmented .emblem { display: none } }

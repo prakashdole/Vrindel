@@ -3,36 +3,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Arrow, Mark } from './ui';
+import './chrome.css';
 
 function Brand() {
   return <a className="brand" href="/#home" aria-label="VRINDEL home"><Mark/>VRINDEL</a>;
 }
 
-function Sound() {
-  const audio = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [failed, setFailed] = useState(false);
-  return <button className="sound" aria-pressed={playing} aria-label="Sound"
-    title={failed ? 'Retry sound' : playing ? 'Mute sound' : 'Play sound'} onClick={async () => {
-      const track = audio.current!;
-      if (track.paused) {
-        track.volume = .32;
-        try { await track.play(); }
-        catch { setFailed(true); }
-      } else track.pause();
-    }}>
-    <svg width="23" height="22" viewBox="0 0 23 22" aria-hidden="true">
-      {[6,12,20,10,16,6].map((h,i) => <path key={i} stroke="currentColor" strokeWidth="1.6"
-        d={'M' + (1 + 4*i) + ' ' + (11 - h/2) + 'v' + h} style={{animationDelay: -i*.37 + 's'}}/>)}
-    </svg>
-    <span>{playing ? 'Sound on' : 'Sound off'}</span>
-    {failed && <small role="status">Audio unavailable. Tap to retry.</small>}
-    <audio ref={audio} src="/motion/ambient.m4a" preload="none" loop
-      onPlay={() => { setPlaying(true); setFailed(false); }} onPause={() => setPlaying(false)}/>
-  </button>;
-}
-
-const resources = [['/guides','Guides'], ['/about','About'], ['/help','Help center']];
+const links = [['/#preview','Product'], ['/#models','Models'], ['/#plans','Pricing'], ['/guides','Guides']];
+const more = [['/about','About'], ['/help','Help center']];
 const legal = [['/terms','Terms & conditions'], ['/privacy','Privacy policy'], ['/acceptable-use','Acceptable use'],
   ['/billing','Billing & refunds'], ['/cookies','Cookies & storage']];
 
@@ -62,24 +40,28 @@ export function Navigation() {
     };
   }, [expanded]);
 
-  return <header className="nav glass" ref={header} onClick={event => {
+  const current = (href: string) => pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined;
+  const link = ([href, title]: string[]) => <a href={href} key={href} aria-current={href[0] === '/' && href[1] !== '#' ? current(href) : undefined}>{title}</a>;
+  return <header className="bar" ref={header} onClick={event => {
     if ((event.target as Element).closest('a')) setExpanded(false);
   }}>
-    <Brand/>
-    <div className="tools">
-      <Sound/>
-      {pathname === '/studio'
-        ? <a className="silver" href="/#home">Home</a>
-        : <a className="silver" href="/studio">Try demo <Arrow direction="diagonal"/></a>}
-      <button className="menu" ref={toggle} onClick={() => setExpanded(!expanded)}
-        aria-expanded={expanded} aria-controls="resources" aria-label={expanded ? 'Close menu' : 'Open menu'}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-          <path d={expanded ? 'M5 5l14 14M5 19 19 5' : 'M2 8h20M2 16h20'}/>
-        </svg>
-      </button>
+    <div className="wrap bar-inner">
+      <Brand/>
+      <nav className="bar-links" aria-label="Main">{links.map(link)}</nav>
+      <div className="bar-actions">
+        {pathname === '/studio'
+          ? <a className="button secondary" href="/">Home</a>
+          : <a className="button primary" href="/studio">Try the demo</a>}
+        <button className="menu" ref={toggle} onClick={() => setExpanded(!expanded)}
+          aria-expanded={expanded} aria-controls="resources" aria-label={expanded ? 'Close menu' : 'Open menu'}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <path d={expanded ? 'M5 5l14 14M5 19 19 5' : 'M2 8h20M2 16h20'}/>
+          </svg>
+        </button>
+      </div>
     </div>
-    <nav id="resources" aria-label="Main">
-      {resources.map(([href, title]) => <a href={href} key={href} aria-current={pathname === href ? 'page' : undefined}>{title}</a>)}
+    <nav id="resources" className="bar-panel" aria-label="Menu" data-open={expanded}>
+      <div className="wrap">{[...links, ...more].map(link)}</div>
     </nav>
   </header>;
 }
@@ -100,11 +82,11 @@ export function Footer() {
           <a href={home ? '#home' : '#main'}>Back to top <Arrow direction="up"/></a>
         </div>
       </div>
-      <div><h2>Explore</h2><a href="/studio">Interactive demo</a><a href="/#models">Model families</a>
-        <a href="/#plans">Plans</a><a href="/#cinema">The Rain Room</a></div>
-      <div><h2>Resources</h2>{resources.map(([href, title]) => <a key={href} href={href}>{title}</a>)}
-        <a href="/transparency">AI transparency</a></div>
-      <div><h2>Policies</h2>{legal.map(([href, title]) => <a key={href} href={href}>{title}</a>)}</div>
+      <div className="col"><h2>Explore</h2><a href="/studio">Interactive demo</a><a href="/#preview">How it works</a>
+        <a href="/#models">Model families</a><a href="/#plans">Pricing</a><a href="/#cinema">The Rain Room</a></div>
+      <div className="col"><h2>Resources</h2><a href="/guides">Guides</a><a href="/about">About</a>
+        <a href="/help">Help center</a><a href="/transparency">AI transparency</a></div>
+      <div className="col policies"><h2>Policies</h2>{legal.map(([href, title]) => <a key={href} href={href}>{title}</a>)}</div>
       <small>© {new Date().getFullYear()} VRINDEL</small>
     </div>
   </footer>;

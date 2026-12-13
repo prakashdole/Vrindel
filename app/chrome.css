@@ -1,0 +1,46 @@
+.bar { position: fixed; inset: 0 0 auto; z-index: 20; padding-top: env(safe-area-inset-top); background: var(--bar-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line) }
+.bar-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: var(--bar) }
+.brand { justify-self: start; gap: 10px; font: 15px var(--mark); letter-spacing: .06em; color: var(--ink) }
+.brand svg { width: 28px; height: auto; flex: none }
+.bar-links { display: flex; gap: 32px }
+.bar-links a, .bar-panel a { font-size: .875rem; font-weight: 500; color: var(--ink-2) }
+.bar-links a:hover, .bar-panel a:hover, .bar-links a[aria-current="page"], .bar-panel a[aria-current="page"] { color: var(--ink) }
+.bar-actions { justify-self: end; display: flex; align-items: center; gap: 8px }
+.bar-actions .button { min-height: 40px; height: 40px }
+.menu { display: none; width: 44px; height: 44px; border-radius: var(--r-control); color: var(--ink) }
+.menu:hover { background: var(--surface-2) }
+.bar-panel { display: none; position: absolute; inset: 100% 0 auto; background: var(--surface-1); border-bottom: 1px solid var(--line) }
+.bar-panel[data-open="true"] { display: block }
+.bar-panel a { display: flex; justify-content: flex-start; min-height: 48px; font-size: 1rem; border-top: 1px solid var(--line) }
+.bar-panel a:first-child { border-top: 0 }
+@media (max-width: 880px) {
+  .bar-inner { grid-template-columns: 1fr auto }
+  .bar-links { display: none }
+  .menu { display: inline-flex }
+}
+/* Keeps a gap between the wordmark and the button on 360px phones. */
+@media (max-width: 380px) {
+  .bar-actions { gap: 4px }
+  .bar-actions .button { padding-inline: 12px }
+}
+
+.colophon { background: var(--surface-1); border-top: 1px solid var(--line) }
+.colophon .wrap { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; padding-block: 64px 32px }
+.signature { display: flex; flex-direction: column; align-items: flex-start }
+.signature p { margin-block: 8px 16px; font-size: .875rem; color: var(--ink-2) }
+.footer-actions { display: flex; flex-direction: column; align-items: flex-start }
+.colophon .brand { min-height: 32px }
+.colophon h2 { font-size: .875rem; font-weight: 500; color: var(--ink); letter-spacing: 0; line-height: 32px; margin-bottom: 8px }
+.col { display: flex; flex-direction: column; align-items: flex-start }
+.col a, .footer-actions a { justify-content: flex-start; min-height: 32px; font-size: .875rem; color: var(--ink-2) }
+.col a:hover, .footer-actions a:hover { color: var(--ink) }
+.colophon small { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid var(--line); font-size: .8125rem; color: var(--ink-3) }
+@media (pointer: coarse) { .col a, .footer-actions a { min-height: 44px } }
+@media (max-width: 970px) {
+  .colophon .wrap { grid-template-columns: repeat(3, 1fr) }
+  .signature { grid-column: 1 / -1 }
+}
+@media (max-width: 570px) {
+  .colophon .wrap { grid-template-columns: repeat(2, 1fr) }
+  .policies { grid-column: 1 / -1 }
+}

@@ -1,17 +1,39 @@
 :root {
   color-scheme: dark;
-  font-size: clamp(100%, min(.92vw, 1.59svh), 200%);
-  --ink: #f4f7fc;
-  --muted: #aebaca;
-  --rule: rgb(207 225 255 / .17);
-  --blue: #90ccff;
-  --signal: #287bff;
+  --canvas: #08090a;
+  --surface-1: #0f1012;
+  --surface-2: #16171a;
+  --surface-3: #1e2024;
+  --line: rgb(255 255 255 / .08);
+  --line-strong: rgb(255 255 255 / .14);
+  --edge: inset 0 1px 0 rgb(255 255 255 / .06);
+  --bar-bg: rgb(8 9 10 / .82);
+  --white: #ffffff;
+  --ink: #f4f4f5;
+  --ink-2: #a1a1aa;
+  --ink-3: #8a8a94;
+  --accent: #287bff;
   --red: #ff7268;
   --mark: var(--michroma), sans-serif;
-  --body: var(--instrument), Arial, sans-serif;
-  --width: 80rem;
-  --inset: clamp(1.25rem, 6vw, 7rem);
-  --safe: max(env(safe-area-inset-top), clamp(1rem, 2.8svh, 2rem));
-  --clear: calc(var(--safe) + 5rem);
+  --body: var(--instrument), "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --width: 75rem;
+  --inset: clamp(1.25rem, 5vw, 5rem);
+  --bar: 3.75rem;
+  --safe: env(safe-area-inset-top);
+  --clear: calc(var(--bar) + var(--safe));
   --ease: cubic-bezier(.16, .82, .26, 1);
+  --fast: 150ms;
+  --state: 250ms;
+  --enter: 400ms;
+  --r-badge: 4px;
+  --r-control: 6px;
+  --r-card: 10px;
+  --r-window: 14px;
+
+  /* Legacy names, kept for the pages not yet rebuilt. */
+  --muted: var(--ink-2);
+  --rule: var(--line);
+  --blue: #90ccff;
+  --signal: var(--accent);
 }

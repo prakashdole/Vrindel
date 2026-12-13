@@ -23,10 +23,3 @@ export function Emblem({ index }: { index: number }) {
       <path key={i} d="m3 11 15-8 15 8-15 8z" transform={'translate(0 '+i*7+')'}/>)}
   </svg>;
 }
-
-export function Strands({ count = 13 }: { count?: number }) {
-  return <svg className="strands" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true">
-    {Array.from({length: count}, (_, i) =>
-      <path key={i} d={`M-10 90 C160 ${i*8} 320 ${26*i-66} 490 90 S825 ${12*i} 1010 90`}/>)}
-  </svg>;
-}
