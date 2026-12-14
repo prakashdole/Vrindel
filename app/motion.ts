@@ -19,7 +19,6 @@ export function animateLanding(root: HTMLElement) {
   const figure = element('.figure');
   const artwork = element('.artwork');
   const cue = element('.cue');
-  const skip = element('.skip');
   const home = element('#home');
   const navLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('nav a'));
   let sectionTops: number[] = [];
@@ -60,14 +59,13 @@ export function animateLanding(root: HTMLElement) {
   function drawEntrance(distance: number) {
     // Collapse the lettering into one strand, reveal the stacked blades from
     // their center, then hold the complete first frame before scrubbing.
-    const formation = fraction(distance, 0, height * .52);
+    const formation = fraction(distance, 0, heroDistance * .125);
     const collapse = smooth(formation, 0, .32);
     const spread = smooth(formation, .16, .86);
     const fade = smooth(formation, .27, .63);
     cue.style.transform = 'scale(' + (1 + .5 * collapse) + ',' + (1 - .96 * collapse) + ')';
     cue.style.opacity = String(1 - smooth(formation, .15, .34));
     cue.inert = formation > .34;
-    intro.classList.toggle('started', formation > .34);
     filament.style.opacity = String(smooth(formation, .12, .31) * (1 - smooth(formation, .42, .86)));
     filament.style.transform = 'scaleX(' + (.1 + spread * .9) + ')';
     artwork.style.opacity = String(fade);
@@ -76,7 +74,7 @@ export function animateLanding(root: HTMLElement) {
       'linear-gradient(to right, transparent ' + (50 - edge) + '%, black ' +
       (56 - edge) + '%, black ' + (44 + edge) + '%, transparent ' + (50 + edge) + '%)';
 
-    const playback = fraction(distance, height * .6, heroDistance);
+    const playback = fraction(distance, heroDistance * .15, heroDistance);
     const frame = 1 + Math.round((ribbonFrames - 1) * playback);
     const rotation = portrait.matches ? smooth(playback, .045, .35) : 0;
     const scale = initialScale + (1.02 - initialScale) * smooth(playback, .08, .7);
@@ -108,7 +106,7 @@ export function animateLanding(root: HTMLElement) {
       } else {
         // Keep a trackpad fling from skipping the initial transformation.
         const step = difference * (1 - Math.exp(-elapsed / 62));
-        const cap = height * elapsed / (displayed < height * .6 ? 530 : 320);
+        const cap = heroDistance * elapsed / (displayed < heroDistance * .15 ? 1200 : 430);
         displayed += Math.min(step, cap);
         schedule();
       }
@@ -165,7 +163,7 @@ export function animateLanding(root: HTMLElement) {
       draw(performance.now());
       return;
     }
-    heroDistance = home.offsetTop - height * .26;
+    heroDistance = home.offsetTop * .8;
     storyTop = story.getBoundingClientRect().top + window.scrollY;
     modeTop = element('#modes').getBoundingClientRect().top + window.scrollY;
     // Keep the portrait still until the model heading is pinned. Stop before it unpins.
@@ -185,14 +183,6 @@ export function animateLanding(root: HTMLElement) {
   }
   function schedule() {
     if (!tick) tick = requestAnimationFrame(draw);
-  }
-  function skipIntro(event: Event) {
-    event.preventDefault();
-    cancelAnimationFrame(tick);
-    displayed = home.offsetTop;
-    home.scrollIntoView({behavior:'instant'});
-    home.focus({preventScroll:true});
-    draw(performance.now());
   }
   function reflect(event: PointerEvent) {
     if (event.pointerType !== 'mouse' || reduced.matches) return;
@@ -225,7 +215,6 @@ export function animateLanding(root: HTMLElement) {
   layout.observe(element('.process'));
   layout.observe(element('#preview'));
   layout.observe(element('#modes'));
-  skip.addEventListener('click', skipIntro);
   root.addEventListener('pointermove', reflect);
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', measure);
@@ -234,7 +223,6 @@ export function animateLanding(root: HTMLElement) {
     cancelAnimationFrame(tick);
     layout.disconnect();
     window.removeEventListener('pageshow', alignSection);
-    skip.removeEventListener('click', skipIntro);
     root.removeEventListener('pointermove', reflect);
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', measure);

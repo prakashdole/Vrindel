@@ -28,35 +28,33 @@ async function check(browser, width, height) {
     assert(Math.abs(box.x + box.width / 2 - width / 2) < 1);
     assert(Math.abs(box.y + box.height / 2 - height / 2) < 1);
     assert.equal(await page.locator('.artwork').evaluate(el => getComputedStyle(el).opacity), '0');
-    assert(!await page.locator('.sound').isVisible());
+    assert(await page.locator('#home').evaluate(el => el.offsetTop <= innerHeight * 1.25),
+      'The intro should take about one viewport of scroll');
+    assert.equal(await page.locator('.skip, .sound, .replay, audio').count(), 0);
     assert(!await page.locator('.nav .brand').isVisible());
     assert(!await page.locator('h1').isVisible());
     if (width === 3840) await page.waitForFunction(() => document.querySelector('#ribbon').width === 3840, undefined, {timeout: 4000});
 
-    await scroll(.23);
+    await scroll(.055);
     await page.waitForFunction(() => {
       const alpha = Number(document.querySelector('.artwork').style.opacity);
       return alpha > 0 && alpha < 1;
     });
-    await scroll(.52);
+    await scroll(.12);
     await page.waitForFunction(() => document.querySelector('.artwork').style.maskImage === 'none');
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.skip')).opacity === '1');
     assert.equal(await page.locator('#ribbon').getAttribute('data-frame'), '1');
-    await scroll(1.36);
+    await scroll(.32);
     await page.waitForFunction(() => {
       const index = Number(document.querySelector('#ribbon').dataset.frame);
       return index > 30 && index < 266;
     });
     // Sample the overlap between assembly and reveal.
-    await page.evaluate(() => {
-      const travel = document.querySelector('#home').offsetTop - innerHeight * .26;
-      scrollTo({top: (travel + .6 * innerHeight) / 2, behavior: 'instant'});
-    });
+    await scroll(.552);
     await page.waitForFunction(() => {
       const index = Number(document.querySelector('#ribbon').dataset.frame);
       return index >= 273 && index <= 274;
     }, undefined, {timeout: 4500});
-    await scroll(2.86);
+    await scroll(.72);
     await page.waitForFunction(() => Number(document.querySelector('#ribbon').dataset.frame) > 281);
     await jump('#intro');
     await frame('ribbon', 1);
@@ -65,7 +63,7 @@ async function check(browser, width, height) {
     else await cue.click();
     await frame('ribbon', 546);
     await page.waitForSelector('.open h1');
-    assert.equal(await page.locator('.sound').getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.locator('.skip, .sound, .replay, audio').count(), 0);
     if (width === 3840) await page.waitForFunction(() => document.querySelector('#ribbon').width === 3840, undefined, {timeout: 4000});
     await jump('#overview');
     await frame('robot', 124);
@@ -160,11 +158,16 @@ async function checkNavigation(browser, width, height) {
   try {
     await page.goto(site);
     await page.waitForSelector('#ribbon[data-frame]');
-    await page.evaluate(() => scrollTo({top: innerHeight, behavior: 'instant'}));
-    await page.waitForSelector('.started');
-    await activate('.skip');
-    await page.waitForSelector('.open h1');
-    assert(await page.locator('#home').evaluate(el => Math.abs(el.getBoundingClientRect().top) < 2));
+    if (mobile) {
+      // Mobile WebKit has no wheel input. Exercise two half-screen scrolls.
+      for (let i = 0; i < 2; i++) {
+        await page.evaluate(() => scrollBy({ top: innerHeight / 2, behavior: 'instant' }));
+      }
+    } else {
+      await page.mouse.wheel(0, height);
+    }
+    await page.waitForSelector('.open h1', { timeout: 2500 });
+    assert(await page.locator('h1').evaluate(el => el.getBoundingClientRect().top > 0));
     await activate('.welcome .action');
     await at('#preview');
     await page.getByRole('radio', {name:'Fable 5.1'}).focus();
@@ -183,7 +186,7 @@ async function checkNavigation(browser, width, height) {
     await at('#models');
     await activate('footer [href="#home"]');
     await at('#home');
-    await activate('.replay');
+    await page.goto(site + '#intro');
     await at('#intro');
     await page.waitForSelector('.cue:not([inert])');
     await page.goto(site);

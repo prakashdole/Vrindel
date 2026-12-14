@@ -21,7 +21,6 @@ canvas:not([data-frame]) { visibility: hidden }
 .down { transform: rotate(90deg) }
 .action svg, summary .right, footer .up { width: 1.25rem; height: 1.25rem }
 .symbol { width: 1.75rem; height: 1.75rem }
-.sound svg { width: 1.4375rem; height: 1.375rem }
 .conversation h3 svg { width: 1.125rem; height: 1.125rem }
 
 .glass {
@@ -66,7 +65,7 @@ canvas:not([data-frame]) { visibility: hidden }
 /* Entrance. The last ribbon frame is also the static hero. */
 .intro, .story { position: relative }
 .stage { height: 100svh; position: sticky; top: 0; overflow: clip; isolation: isolate; display: grid; place-items: center }
-.motion .intro { --travel: 445svh; height: calc(var(--travel) + 140svh) }
+.motion .intro { --travel: 120svh; height: calc(var(--travel) + 140svh) }
 #home { position: absolute; inset-inline: 0; top: 0; outline: none }
 .motion #home { top: var(--travel) }
 .artwork { position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: scale(1.02) }
@@ -75,7 +74,7 @@ canvas:not([data-frame]) { visibility: hidden }
 .artwork .poster, .artwork canvas, .motion .intro:not(.open) .end-frame { display: none }
 .motion :is(.artwork .poster, .artwork canvas) { display: block }
 .motion .intro:not(.open) :is(.nav, .welcome) { display: none }
-.cue, .filament, .skip { display: none }
+.cue, .filament { display: none }
 .cue span:nth-child(2) { display: none }
 .motion .intro:not(.open) .cue {
   display: inline-flex;
@@ -89,20 +88,6 @@ canvas:not([data-frame]) { visibility: hidden }
   .cue span:nth-child(2) { display: inline }
   .cue svg { transform: rotate(180deg); top: auto; bottom: calc(100% + 0.5625rem) }
 }
-.motion .intro:not(.open) .skip {
-  display: inline-flex;
-  position: absolute;
-  top: var(--nav-inset);
-  right: clamp(1.25rem,3vw,4.5rem);
-  padding: 0 1.0625rem;
-  gap: 0.5rem;
-  border-radius: 0.75rem;
-  font-size: 0.875rem;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .3s;
-}
-.motion .intro:not(.open).started .skip, .motion .intro:not(.open) .skip:focus-visible { opacity: 1; pointer-events: auto }
 .motion .intro:not(.open) .filament { display: block; position: absolute; width: 83%; height: 1px; background: linear-gradient(90deg, transparent, var(--ink) 16% 84%, transparent); opacity: 0; pointer-events: none }
 .welcome { width: 74%; margin: auto; text-align: center; isolation: isolate }
 h1 { font-size: clamp(2.75rem, min(5.85vw, 9.6svh), 7rem); line-height: 1.045; letter-spacing: -.046em }
@@ -150,9 +135,6 @@ h1, .baseline span, .tier-head strong {
 }
 .switch-action:has(a:is(:hover,:focus-visible)) .strands { scale: 1.1 .55; opacity: 1 }
 .switch-action .action:hover { background-color: #1b427d }
-.motion .open .welcome { animation: enter .68s var(--ease-out) both }
-@keyframes enter { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: none } }
-@keyframes appear { from { opacity: 0 } to { opacity: 1 } }
 
 /* The same navigation floats over the ribbon and stays within reach during the story. */
 .nav {
@@ -170,7 +152,6 @@ h1, .baseline span, .tier-head strong {
   font-weight: 600;
   --tint: rgb(9 11 16 / .72);
 }
-.open .nav { animation: appear .48s ease-out }
 .brand { font: 400 1.0625rem/1 var(--display); gap: 0.625rem; letter-spacing: .035em; -webkit-text-stroke: .4px; justify-self: start }
 .brand svg { width: 2rem; height: 1.625rem }
 nav { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: clamp(1.125rem,2.5vw,2.625rem); color: #d3d9e2 }
@@ -179,12 +160,6 @@ nav [aria-current] { color: white }
 nav [aria-current]::after { content: ''; position: absolute; inset: auto 0 0; height: 2px; border-radius: 4px; background: var(--blue); box-shadow: 0 -2px 12px #599aff70 }
 .tools { grid-column: 3; display: flex; align-items: center; justify-self: end }
 .menu { display: none }
-.sound { position: relative; gap: 0.625rem; min-width: 6.375rem; justify-content: center }
-.sound small { position: absolute; top: calc(100% + 0.75rem); right: 0; padding: 0.625rem 0.875rem; border-radius: 0.625rem; background: #242831; color: white }
-.sound svg { color: var(--blue) }
-.sound[aria-pressed=true] path { transform-origin: center; animation: pulse .68s ease-in-out infinite alternate }
-@keyframes pulse { to { transform: scaleY(.25) } }
-
 @media (orientation: portrait) {
   .artwork { width: 100svh; height: 100vw; inset: 50% auto auto 50%; margin: -50vw 0 0 -50svh; transform: rotate(90deg) scale(1.02) }
 }
@@ -197,8 +172,7 @@ nav [aria-current]::after { content: ''; position: absolute; inset: auto 0 0; he
   :root { --nav-clear: calc(var(--nav-inset) + 4.375rem); --nav-inset: max(0.75rem,env(safe-area-inset-top)) }
   .nav { width: calc(100% - 2rem); padding: 5px 7px 5px 1.0625rem; border-radius: 1.0625rem; grid-template-columns: 1fr auto }
   .tools { grid-column: 2; gap: 3px }
-  .sound, .menu { display: inline-flex; min-width: 2.75rem; justify-content: center }
-  .sound span { display: none }
+  .menu { display: inline-flex; min-width: 2.75rem; justify-content: center }
   nav { display: none; grid-column: 1 / -1; grid-row: 2; padding: 0.625rem 0.625rem 0.625rem 0; margin-top: 5px; border-top: 1px solid var(--rule); gap: 0; font-size: 1rem }
   .tools:has([aria-expanded=true]) + nav { display: grid }
   .nav:has([aria-expanded=true]) { --tint: rgb(10 12 17 / .94) }
@@ -206,7 +180,6 @@ nav [aria-current]::after { content: ''; position: absolute; inset: auto 0 0; he
   nav [aria-current] { color: var(--blue) }
 }
 @media (max-width: 700px), (orientation: portrait) {
-  .motion .intro { --travel: 363svh }
   h1 { font-size: clamp(28px, 9.2vw, 64px); line-height: 1.075; letter-spacing: -.04em }
   .welcome { width: 72% }
   .welcome p { max-width: 29ch; font-size: clamp(15px, 4.1vw, 19px); margin: 18px auto 26px }
@@ -383,7 +356,7 @@ details p { max-width: 57ch; padding: 0 1.625rem 1.375rem calc(clamp(0.875rem,1.
 footer { padding-block: 2rem; color: var(--muted) }
 .links { display: flex; gap: clamp(1rem,2.5vw,2.5rem); flex-wrap: wrap; font-size: 0.9375rem; align-items: center }
 .links a { gap: 0.5625rem }
-.links .replay { margin-left: auto }
+.links a:last-child { margin-left: auto }
 .wordmark { margin-top: clamp(2.25rem,5vw,4.875rem); width: 100%; font: 203px var(--display); fill: url(#silver); letter-spacing: -.04em }
 footer .strands { width: 100%; height: clamp(2.875rem,8vw,8.25rem); color: #7e8da2; margin: -1% 0 -1.5%; opacity: .72 }
 footer small { display: block; font-size: 0.8125rem }
@@ -444,7 +417,7 @@ footer small { display: block; font-size: 0.8125rem }
   .comparison img { display: none }
   #plans .limits { font-size: 14px }
   .links { display: grid; grid-template-columns: 1fr auto; gap: 6px; font-size: 14px }
-  .links .replay { margin-left: 0 }
+  .links a:last-child { margin-left: 0 }
 }
 @media (max-width: 520px) {
   .preview { padding-inline: 16px }
@@ -510,11 +483,11 @@ footer small { display: block; font-size: 0.8125rem }
   .motion .baseline span { transform: none }
   .motion .intro:not(.open) :is(.nav,.welcome,.end-frame) { display: grid }
   .motion .intro:not(.open) .welcome { display: block }
-  .motion .intro:not(.open) :is(.cue,.skip,.filament,.poster), .motion .sketch, .replay { display: none }
+  .motion .intro:not(.open) :is(.cue,.filament,.poster), .motion .sketch { display: none }
   .motion .artwork, .figure { opacity: 1 !important }
 }
 @media (scripting: none) {
-  .sound,.menu,.conversation fieldset { display: none }
+  .menu,.conversation fieldset { display: none }
   @media (max-width: 800px) {
     .nav { position: absolute }
     nav { display: flex; flex-wrap: wrap; column-gap: 16px; font-size: 13px; padding-block: 0 }

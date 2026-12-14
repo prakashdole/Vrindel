@@ -20,30 +20,6 @@ function Arrow({ direction = 'right' }: { direction?: 'up' | 'down' | 'right' })
   </svg>;
 }
 
-function Sound() {
-  const audio = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [failed, setFailed] = useState(false);
-  return <button className="sound" aria-pressed={playing} aria-label="Sound"
-    title={failed ? 'Retry sound' : playing ? 'Mute sound' : 'Play sound'} onClick={async () => {
-      const track = audio.current!;
-      if (track.paused) {
-        track.volume = .32;
-        try { await track.play(); }
-        catch { setFailed(true); }
-      } else track.pause();
-    }}>
-    <svg width="23" height="22" viewBox="0 0 23 22" aria-hidden="true">
-      {[6,12,20,10,16,6].map((h,i) => <path key={i} stroke="currentColor" strokeWidth="1.6"
-        d={'M' + (1 + 4*i) + ' ' + (11 - h/2) + 'v' + h} style={{animationDelay: -i*.37 + 's'}}/>)}
-    </svg>
-    <span>{playing ? 'Sound on' : 'Sound off'}</span>
-    {failed && <small role="status">Audio unavailable. Tap to retry.</small>}
-    <audio ref={audio} src="/motion/ambient.m4a" preload="none" loop
-      onPlay={() => { setPlaying(true); setFailed(false); }} onPause={() => setPlaying(false)}/>
-  </button>;
-}
-
 const links = [
   ['#preview', 'Chat preview'], ['#models', 'Models'], ['#modes', 'Uncensored'], ['#plans', 'Pricing'],
 ];
@@ -77,7 +53,6 @@ function Navigation() {
   }}>
     <Brand/>
     <div className="tools">
-      <Sound/>
       <button className="menu" ref={toggle} onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded} aria-controls="sections" aria-label={expanded ? 'Close menu' : 'Open menu'}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -101,9 +76,6 @@ function Entrance() {
         <svg width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" aria-hidden="true">
           <path d="m4 4 8 7 8-7"/>
         </svg>
-      </a>
-      <a className="skip glass" href="#home">Skip intro
-        <svg width="17" height="16" aria-hidden="true" viewBox="0 0 18 16" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="m3 3 5 5-5 5m6-10 5 5-5 5"/></svg>
       </a>
       <span className="filament" aria-hidden="true"/>
       <div className="artwork" aria-hidden="true">
@@ -312,11 +284,6 @@ function Plans() {
     <footer>
       <div className="links">
         {links.map(([href, title]) => <a href={href} key={href}>{title}</a>)}
-        <a className="replay" href="#intro">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-            <path d="M3 10a9 9 0 1 1 2 8M3 3v7h7"/>
-          </svg>Replay intro
-        </a>
         <a href="#home">Back to top <Arrow direction="up"/></a>
       </div>
       <svg className="wordmark" viewBox="0 0 1000 172" aria-hidden="true">
