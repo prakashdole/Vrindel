@@ -71,7 +71,7 @@ async function check(browser, width, height) {
       const sketch = document.querySelector('.sketch');
       return sketch.naturalWidth && getComputedStyle(sketch).opacity === '1';
     });
-    await page.waitForFunction(() => document.querySelector('.story').style.getPropertyValue('--rise') === '110%');
+    await page.waitForFunction(() => document.querySelectorAll('.process [data-slot=voice-words-word][data-said]').length === 0);
     await jump('#preview');
     await frame('robot', 124);
     if (width >= 1280) {
@@ -81,30 +81,32 @@ async function check(browser, width, height) {
       assert(Math.abs((portrait.y + portrait.height/2) - (example.y + example.height/2)) < height * .16,
         'The example and the portrait should sit alongside one another');
     }
-    const original = page.locator('.conversation > .exchange');
+    const original = page.locator('.conversation .exchange').first();
     const context = await original.innerText();
     assert.match(context, /50 beta spots/);
     const choices = page.getByRole('radio');
     assert.equal(await choices.count(), 4);
     for (const name of ['Argan', 'GPT Soul 6.1', 'Opus', 'Fable 5.1']) {
-      await page.getByRole('radio', { name }).check();
+      const choice = page.getByRole('radio', { name });
+      await choice.click();
+      assert.equal(await choice.getAttribute('aria-checked'), 'true');
       assert.equal(await original.innerText(), context);
       assert.equal(await page.locator('.follow-up strong').innerText(), name);
       assert.match(await page.locator('.follow-up .answer p').innerText(), /\b50\b/);
     }
     await jump('#models');
-    await page.waitForFunction(() => document.querySelector('.story').style.getPropertyValue('--rise') === '0%');
+    await page.waitForFunction(() => document.querySelectorAll('.process [data-slot=voice-words-word][data-said]').length === 6);
     await frame('robot', 124);
     await page.evaluate(() => scrollBy({top: innerHeight * .55, behavior: 'instant'}));
     await page.waitForFunction(() => {
       const index = Number(document.querySelector('#robot').dataset.frame);
       return index > 1 && index < 124;
     });
-    const first = page.locator('.catalog summary').first();
+    const first = page.locator('.catalog [data-slot=accordion-trigger]').first();
     await first.click();
     assert(await page.locator('.catalog p').first().isVisible());
-    const highlights = await page.locator('.catalog details').evaluateAll(rows =>
-      rows.filter(row => getComputedStyle(row, '::before').content !== 'none').map(row => row.open));
+    const highlights = await page.locator('.catalog [data-slot=accordion-item]').evaluateAll(rows =>
+      rows.filter(row => getComputedStyle(row, '::before').content !== 'none').map(row => row.hasAttribute('data-open')));
     assert.deepEqual(highlights, [true], 'Only the manually opened model should be lit');
     const title = await page.locator('.model-panel h2').boundingBox();
     const nav = await page.locator('.nav').boundingBox();
@@ -118,7 +120,7 @@ async function check(browser, width, height) {
     await frame('robot', 1);
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.optic')).opacity === '1');
     assert.equal(await page.locator('#modes button').count(), 0);
-    await page.locator('#modes .action').click();
+    await page.locator('#modes a[href="#plans"]').click();
     await page.waitForFunction(() => {
       const top = document.querySelector('#plans').getBoundingClientRect().top;
       const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
@@ -130,7 +132,14 @@ async function check(browser, width, height) {
     assert(await page.locator('.limits').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight + 1));
     assert.equal(await page.locator('.comparison tbody tr').count(), 4);
     assert.equal(await page.locator('.tiers article').count(), 2);
-    assert.equal(await page.locator('#questions').count(), 0);
+    await jump('#faq');
+    const questions = page.locator('#faq [data-slot=accordion-trigger]');
+    assert(await questions.count() >= 6);
+    await questions.first().click();
+    assert.equal(await questions.first().getAttribute('aria-expanded'), 'true');
+    await page.locator('#faq [data-slot=accordion-content]').first().waitFor({ state: 'visible' });
+    await questions.first().click();
+    assert.equal(await questions.first().getAttribute('aria-expanded'), 'false');
     await jump('#models');
     await frame('robot', 124);
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.optic')).opacity === '0');
@@ -168,23 +177,23 @@ async function checkNavigation(browser, width, height) {
     }
     await page.waitForSelector('.open h1', { timeout: 2500 });
     assert(await page.locator('h1').evaluate(el => el.getBoundingClientRect().top > 0));
-    await activate('.welcome .action');
+    await activate('.welcome a[href="#preview"]');
     await at('#preview');
     await page.getByRole('radio', {name:'Fable 5.1'}).focus();
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('.follow-up strong').innerText(), 'Argan');
     if (mobile) {
-      await activate('.menu');
+      await activate('.menu button');
       await page.keyboard.press('Escape');
       assert(!await page.locator('nav').isVisible());
-      await activate('.menu');
+      await activate('.menu button');
     }
     await activate('nav [href="#models"]');
     await at('#models');
     if (mobile) assert(!await page.locator('nav').isVisible());
     await page.reload();
     await at('#models');
-    await activate('footer [href="#home"]');
+    await activate('footer .links [href="#home"]');
     await at('#home');
     await page.goto(site + '#intro');
     await at('#intro');
@@ -198,9 +207,80 @@ async function checkNavigation(browser, width, height) {
   }
 }
 
+async function checkTools(browser) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  // Exercise copy without changing the user's system clipboard.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true, value: { writeText: async text => { window.copied = text; } },
+    });
+  });
+  const button = name => page.getByRole('button', { name, exact: true });
+  try {
+    await page.goto(site + '#preview');
+    await page.waitForSelector('main:not(.motion)');
+    await button('Copy chat').click();
+    assert.match(await page.evaluate(() => window.copied), /Astra 6:[\s\S]*Fable 5.1:/);
+    await button('Copy latest reply').click();
+    assert.equal(await page.evaluate(() => window.copied), await page.locator('.follow-up .answer p').innerText());
+    await button('Compare models').click();
+    const dialog = page.getByRole('dialog');
+    assert.equal(await dialog.locator('dt').count(), 5);
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    const prompts = page.locator('#prompts');
+    const input = prompts.getByRole('textbox');
+    const build = button('Build prompt');
+    const selectTask = async name => {
+      await page.getByRole('tab', { name }).click();
+      await page.waitForFunction(() => document.querySelectorAll('[role=tabpanel]:not([hidden])').length === 1);
+    };
+    for (const [task, starter] of [['Plan', 'A weekend trip'], ['Write', 'A cover letter'], ['Code', 'A CSV parser'], ['Learn', 'Black holes']]) {
+      await selectTask(task);
+      assert(await build.isDisabled());
+      await button(starter).click();
+      assert.equal(await input.inputValue(), starter);
+      assert(await build.isEnabled());
+      await input.press('Shift+Enter');
+      await input.pressSequentially('Extra detail');
+      assert.equal(await input.inputValue(), starter + '\nExtra detail');
+      if (task === 'Learn') await build.click();
+      else await input.press('Enter');
+      await button('Copy prompt').click();
+      assert((await page.evaluate(() => window.copied)).includes(starter + '\nExtra detail'));
+    }
+    await selectTask('Plan');
+    assert.match(await input.inputValue(), /A weekend trip/);
+    await button('New prompt').click();
+    assert.equal(await input.inputValue(), '');
+    await page.evaluate(() => { delete navigator.clipboard; Object.defineProperty(navigator, 'clipboard', { value: undefined }); });
+    await button('A study schedule').click();
+    await build.click();
+    await button('Copy prompt').click();
+    assert.match(await dialog.getByRole('textbox').inputValue(), /A study schedule/);
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    for (const title of ['About ABCDE', 'Terms of use', 'Privacy & data', 'Accessibility']) {
+      await button(title).click();
+      await dialog.getByRole('heading', { name: title }).waitFor();
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+    }
+    assert(await page.locator('main a[href^="#"]').evaluateAll(links => links.every(link => document.querySelector(link.hash))));
+    assert.deepEqual(errors, []);
+    console.log(engine.name(), 'model comparison, prompt library, copy, clipboard fallback and footer passed');
+  } finally {
+    await page.close();
+  }
+}
+
 (async () => {
   const browser = await engine.launch();
   try {
+    await checkTools(browser);
     for (const [width, height] of [[1440, 900], [390, 844], [375, 667], [1280, 720], [3840, 2160]]) {
       await check(browser, width, height);
     }

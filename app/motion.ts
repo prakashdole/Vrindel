@@ -9,7 +9,7 @@ function smooth(value: number, start: number, end: number) {
   return t * t * (3 - 2 * t);
 }
 
-export function animateLanding(root: HTMLElement) {
+export function animateLanding(root: HTMLElement, showWords: (count: number) => void) {
   const element = (selector: string) => root.querySelector<HTMLElement>(selector)!;
   const ribbon = sequence(root.querySelector<HTMLCanvasElement>('#ribbon')!, 'ribbon');
   const robot = sequence(root.querySelector<HTMLCanvasElement>('#robot')!, 'robot');
@@ -29,7 +29,8 @@ export function animateLanding(root: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let tick = 0;
   let heroDistance = 0;
-  const rows = Array.from(story.querySelectorAll('.catalog details'));
+  let captionWords = 6;
+  const rows = Array.from(story.querySelectorAll('.catalog [data-slot="accordion-item"]'));
   const panel = element('.model-panel');
   let storyTop = 0;
   let modeTop = 0;
@@ -57,15 +58,11 @@ export function animateLanding(root: HTMLElement) {
   }
 
   function drawEntrance(distance: number) {
-    // Collapse the lettering into one strand, reveal the stacked blades from
-    // their center, then hold the complete first frame before scrubbing.
+    // Form the first ribbon before scrubbing the two shots.
     const formation = fraction(distance, 0, heroDistance * .125);
-    const collapse = smooth(formation, 0, .32);
     const spread = smooth(formation, .16, .86);
     const fade = smooth(formation, .27, .63);
-    cue.style.transform = 'scale(' + (1 + .5 * collapse) + ',' + (1 - .96 * collapse) + ')';
-    cue.style.opacity = String(1 - smooth(formation, .15, .34));
-    cue.inert = formation > .34;
+    cue.inert = formation > .12;
     filament.style.opacity = String(smooth(formation, .12, .31) * (1 - smooth(formation, .42, .86)));
     filament.style.transform = 'scaleX(' + (.1 + spread * .9) + ')';
     artwork.style.opacity = String(fade);
@@ -124,8 +121,11 @@ export function animateLanding(root: HTMLElement) {
       // Give an expanded example room without pushing the title behind the fixed portrait.
       const lift = Math.min(overflow, Math.max(0, y - panelTop), Math.max(0, modeTop - y));
       story.style.setProperty('--lift', lift + 'px');
-      story.style.setProperty('--fill', String(smooth(reveal, 0, .68)));
-      story.style.setProperty('--rise', (1 - smooth(reveal, .18, .96)) * 110 + '%');
+      const words = Math.round(reveal * 6);
+      if (words !== captionWords) {
+        captionWords = words;
+        showWords(words);
+      }
       story.style.setProperty('--red', String(red));
       story.style.setProperty('--zoom', String(1 + .14 * red));
       rows.forEach((row, i) => row.classList.toggle('active',
@@ -152,7 +152,8 @@ export function animateLanding(root: HTMLElement) {
       ribbon.release();
       robot.release();
       cue.inert = false;
-      cue.removeAttribute('style');
+      captionWords = 6;
+      showWords(6);
       artwork.removeAttribute('style');
       intro.classList.remove('open');
       story.removeAttribute('style');
@@ -184,14 +185,6 @@ export function animateLanding(root: HTMLElement) {
   function schedule() {
     if (!tick) tick = requestAnimationFrame(draw);
   }
-  function reflect(event: PointerEvent) {
-    if (event.pointerType !== 'mouse' || reduced.matches) return;
-    const glass = (event.target as Element).closest<HTMLElement>('.glass');
-    if (!glass) return;
-    const box = glass.getBoundingClientRect();
-    glass.style.setProperty('--light-x', event.clientX - box.left + 'px');
-    glass.style.setProperty('--light-y', event.clientY - box.top + 'px');
-  }
   // WebKit can restore scrollY=0 after reloading a section link. Position the
   // document after the initial layout, leaving Back and Forward to the browser.
   const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
@@ -215,7 +208,8 @@ export function animateLanding(root: HTMLElement) {
   layout.observe(element('.process'));
   layout.observe(element('#preview'));
   layout.observe(element('#modes'));
-  root.addEventListener('pointermove', reflect);
+  layout.observe(element('#prompts'));
+  layout.observe(element('#plans'));
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', measure);
   reduced.addEventListener('change', measure);
@@ -223,7 +217,6 @@ export function animateLanding(root: HTMLElement) {
     cancelAnimationFrame(tick);
     layout.disconnect();
     window.removeEventListener('pageshow', alignSection);
-    root.removeEventListener('pointermove', reflect);
     window.removeEventListener('scroll', schedule);
     window.removeEventListener('resize', measure);
     reduced.removeEventListener('change', measure);

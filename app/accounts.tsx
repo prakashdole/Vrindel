@@ -1,0 +1,168 @@
+'use client';
+
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createAuthClient } from 'better-auth/react';
+import { EyeIcon, EyeOffIcon } from 'lucide-react';
+import { SocialButtons } from '@/components/examples/c-button-59';
+import { Alert, AlertDescription } from '@/components/reui/alert';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Field, FieldGroup, FieldLabel, FieldSeparator } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
+import { Spinner } from '@/components/ui/spinner';
+import { InfoLinks } from './info';
+
+const auth = createAuthClient();
+type Mode = 'login' | 'signup';
+type Provider = 'google' | 'github';
+type Config = { enabled: boolean; google: boolean; github: boolean };
+type AccountState = { signedIn: boolean; pending: boolean; open: (mode: Mode) => void };
+const AccountContext = createContext<AccountState | null>(null);
+
+export function AccountButtons() {
+  const { signedIn, pending, open } = useContext(AccountContext)!;
+  if (signedIn) return <Button type="button" variant="outline" onClick={() => open('login')}>Account</Button>;
+  return <>
+    <Button type="button" variant="ghost" disabled={pending} onClick={() => open('login')}>Log in</Button>
+    <Button type="button" disabled={pending} onClick={() => open('signup')}>Sign up</Button>
+  </>;
+}
+
+export function Accounts({ children, ...config }: Config & { children: ReactNode }) {
+  const [mode, setMode] = useState<Mode>('login');
+  const [open, setOpen] = useState(false);
+  const [failedRedirect, setFailedRedirect] = useState(false);
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (!url.searchParams.has('error')) return;
+    setFailedRedirect(true);
+    setOpen(true);
+    url.searchParams.delete('error');
+    url.searchParams.delete('error_description');
+    history.replaceState(history.state, '', url);
+  }, []);
+
+  const show = (next: Mode) => {
+    setMode(next);
+    setOpen(true);
+  };
+  const dialog = (email?: string, pending = false, failed = false) =>
+    <AccountContext.Provider value={{ signedIn: !!email, pending, open: show }}>
+      {children}
+      <Dialog open={open} onOpenChange={setOpen} onOpenChangeComplete={value => {
+        if (!value) setFailedRedirect(false);
+      }}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          {!config.enabled || failed ? <DialogHeader>
+            <DialogTitle>Sign-in unavailable</DialogTitle>
+            <DialogDescription>You can still try the chat preview and build prompts without an account.</DialogDescription>
+          </DialogHeader> : <AccountForm key={mode} mode={mode} config={config} email={email}
+            onSwitch={setMode} close={() => setOpen(false)} failedRedirect={failedRedirect}/>}
+        </DialogContent>
+      </Dialog>
+    </AccountContext.Provider>;
+
+  return config.enabled ? <Session>{dialog}</Session> : dialog();
+}
+
+function Session({ children }: { children: (email?: string, pending?: boolean, failed?: boolean) => ReactNode }) {
+  const session = auth.useSession();
+  return children(session.data?.user.email, session.isPending, !!session.error);
+}
+
+function AccountForm({ mode, config, email, onSwitch, close, failedRedirect }: {
+  mode: Mode; config: Config; email?: string; onSwitch: (mode: Mode) => void;
+  close: () => void; failedRedirect: boolean;
+}) {
+  const signup = mode === 'signup';
+  const [visible, setVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(failedRedirect ? 'Sign-in didn’t finish. Try again or use your work email.' : '');
+  const submit = email ? 'Log out' : signup ? 'Create account' : 'Log in';
+  const unavailable = [!config.google && 'Google', !config.github && 'GitHub'].filter(Boolean);
+
+  async function run(action: FormData | Provider | 'logout') {
+    if (busy) return;
+    setError('');
+    setBusy(true);
+    try {
+      if (action === 'logout') {
+        const result = await auth.signOut();
+        if (result.error) setError('Couldn’t log out. Please try again.');
+        else close();
+      } else if (typeof action === 'string') {
+        const result = await auth.signIn.social({ provider: action, callbackURL: '/#home', errorCallbackURL: '/#home' });
+        if (result.error) setError('Couldn’t start sign-in. Try your work email.');
+      } else {
+        const address = String(action.get('email')).trim();
+        const password = String(action.get('password'));
+        const result = signup
+          ? await auth.signUp.email({ email: address, password, name: address.split('@')[0] })
+          : await auth.signIn.email({ email: address, password });
+        if (!result.error) close();
+        else if (result.error.status === 429) setError('Too many attempts. Please wait a minute and try again.');
+        else setError(signup ? 'Couldn’t create this account. Check your email or try logging in.' :
+          'Check your email and password and try again.');
+      }
+    } catch {
+      setError('Couldn’t reach the account service. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <>
+    <DialogHeader>
+      <DialogTitle>{email ? 'Your account' : signup ? 'Sign up for ABCDE' : 'Log in to ABCDE'}</DialogTitle>
+      <DialogDescription className="break-words">
+        {email ? email : signup ? 'Creating an account won’t start a subscription.' : 'Continue with your existing account.'}
+      </DialogDescription>
+    </DialogHeader>
+    <form method="post" className="flex flex-col gap-4" onSubmit={event => {
+      event.preventDefault();
+      void run(email ? 'logout' : new FormData(event.currentTarget));
+    }}>
+      {!email && <>
+        <SocialButtons google={config.google && !busy} github={config.github && !busy} onSelect={run}/>
+        {unavailable.length > 0 && <p className="text-xs text-muted-foreground">
+          {unavailable.join(' and ')} sign-in is unavailable in this preview.
+        </p>}
+        <FieldSeparator/>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="work-email">Work email</FieldLabel>
+            <Input id="work-email" name="email" type="email" autoComplete="email" maxLength={254}
+              placeholder="you@company.com" disabled={busy} required/>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="password">Password</FieldLabel>
+            <InputGroup>
+              <InputGroupInput id="password" name="password" type={visible ? 'text' : 'password'}
+                autoComplete={signup ? 'new-password' : 'current-password'}
+                placeholder={signup ? 'At least 12 characters' : 'Enter your password'}
+                minLength={signup ? 12 : 1} maxLength={128} disabled={busy} required/>
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton type="button" size="icon-xs" aria-label={visible ? 'Hide password' : 'Show password'}
+                  onClick={() => setVisible(!visible)}>
+                  {visible ? <EyeOffIcon aria-hidden/> : <EyeIcon aria-hidden/>}
+                </InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+          </Field>
+        </FieldGroup>
+      </>}
+      {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
+      <Button type="submit" disabled={busy}>{busy && <Spinner data-icon="inline-start"/>}{submit}</Button>
+    </form>
+    {!email && <div className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
+      {signup ? 'Already have an account?' : 'New to ABCDE?'}
+      <Button type="button" variant="link" disabled={busy} onClick={() => onSwitch(signup ? 'login' : 'signup')}>
+        {signup ? 'Log in' : 'Sign up'}
+      </Button>
+    </div>}
+    {!email && <div className="flex items-center justify-center gap-2">
+      <InfoLinks policiesOnly/>
+    </div>}
+  </>;
+}

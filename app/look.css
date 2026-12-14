@@ -1,0 +1,61 @@
+:root:has([data-cilo-look="home"]) {
+  --background: #000;
+  --card: #101010;
+  --popover: #141414;
+  --foreground: #f7f7f7;
+  --primary: #f7f7f7;
+  --primary-foreground: #080808;
+  --muted-foreground: #b2b2b2;
+  --border: rgb(255 255 255 / .14);
+  --ring: #ddd;
+}
+
+:root:has([data-cilo-look="home"]) [data-slot="accordion-trigger"] {
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+}
+
+:root:has([data-cilo-look="home"]) [data-slot="accordion-content"] {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Keep the composer readable while its empty-state submit button is disabled. */
+:root:has([data-cilo-look="home"]) [data-slot="input-group"][data-chat-composer] {
+  opacity: 1;
+  background-color: color-mix(in srgb, var(--input) 30%, transparent);
+}
+
+:root:has([data-cilo-look="home"]) .catalog [data-slot="accordion-item"] {
+  position: relative;
+  color: var(--muted-foreground);
+  padding-inline: clamp(.875rem,1.5vw,1.5rem);
+}
+:root:has([data-cilo-look="home"]) .catalog [data-slot="accordion-trigger"] {
+  min-height: clamp(3.875rem,8svh,5.375rem);
+  padding-block: .75rem;
+  scroll-margin-top: calc(var(--nav-clear) + var(--portrait, 0px));
+}
+:root:has([data-cilo-look="home"]) .catalog [data-slot="accordion-content"] {
+  padding-bottom: .75rem;
+}
+:root:has([data-cilo-look="home"]) .catalog:not(:has([data-open])) [data-slot="accordion-item"].active,
+:root:has([data-cilo-look="home"]) .catalog [data-slot="accordion-item"][data-open] {
+  background: var(--card);
+}
+:root:has([data-cilo-look="home"]) .catalog:not(:has([data-open])) [data-slot="accordion-item"].active::before,
+:root:has([data-cilo-look="home"]) .catalog [data-slot="accordion-item"][data-open]::before {
+  content: '';
+  position: absolute;
+  width: 2px;
+  height: 1.5rem;
+  top: calc(clamp(3.875rem,8svh,5.375rem) / 2 - .75rem);
+  left: 0;
+  background: var(--foreground);
+}
+@media (max-width: 800px), (max-height: 640px) {
+  :root:has([data-cilo-look="home"]) .catalog [data-slot="accordion-trigger"] { min-height: 3rem }
+  :root:has([data-cilo-look="home"]) .catalog [data-slot="accordion-item"]::before { top: .75rem }
+}
