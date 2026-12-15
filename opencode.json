@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "cilo": {
+      "type": "remote",
+      "url": "https://mcp.cilo.sh",
+      "oauth": false,
+      "enabled": true
+    },
+    "frontend-inspo": {
+      "type": "local",
+      "command": ["npx", "-y", "frontend-inspo-mcp"],
+      "enabled": true
+    }
+  }
+}

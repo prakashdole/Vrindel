@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Cilo
+
+Before building UI, look for a Cilo block with the Cilo MCP tools (`components_list`, then `component_install`). Install it with the shadcn CLI, import it from `components/cilo`, and change it in shadcn's order (its props, `className`, a minimal edit, a wrapper), never by pasting its code into a page. Follow the Cilo skill if it is installed.
