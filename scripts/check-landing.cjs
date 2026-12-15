@@ -30,7 +30,7 @@ async function check(browser, width, height) {
     assert.equal(await page.locator('.artwork').evaluate(el => getComputedStyle(el).opacity), '0');
     assert(await page.locator('#home').evaluate(el => el.offsetTop <= innerHeight * 1.25),
       'The intro should take about one viewport of scroll');
-    assert.equal(await page.locator('.skip, .sound, .replay, audio').count(), 0);
+    assert.equal(await page.locator('.skip, .sound, audio').count(), 0);
     assert(!await page.locator('.nav .brand').isVisible());
     assert(!await page.locator('h1').isVisible());
     if (width === 3840) await page.waitForFunction(() => document.querySelector('#ribbon').width === 3840, undefined, {timeout: 4000});
@@ -63,7 +63,7 @@ async function check(browser, width, height) {
     else await cue.click();
     await frame('ribbon', 546);
     await page.waitForSelector('.open h1');
-    assert.equal(await page.locator('.skip, .sound, .replay, audio').count(), 0);
+    assert.equal(await page.locator('.skip, .sound, audio').count(), 0);
     if (width === 3840) await page.waitForFunction(() => document.querySelector('#ribbon').width === 3840, undefined, {timeout: 4000});
     await jump('#overview');
     await frame('robot', 124);
@@ -263,8 +263,8 @@ async function checkTools(browser) {
     assert.match(await dialog.getByRole('textbox').inputValue(), /A study schedule/);
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
-    for (const title of ['About ABCDE', 'Terms of use', 'Privacy & data', 'Accessibility']) {
-      await button(title).click();
+    for (const [label, title] of [['About', 'About ABCDE'], ['Terms & conditions', 'Terms of use'], ['Privacy policy', 'Privacy & data']]) {
+      await button(label).click();
       await dialog.getByRole('heading', { name: title }).waitFor();
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpIcon, MessageSquareIcon } from 'lucide-react';
+import { ArrowUpIcon, MessageSquareIcon, RotateCcwIcon } from 'lucide-react';
 import { SearchableFaqAccordion } from '@/components/cilo/b-accordion-13';
 import { CopyButton } from '@/components/examples/c-button-42';
 import { MenuButton } from '@/components/examples/c-button-43';
@@ -15,17 +15,17 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Field, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { AccountButtons } from './accounts';
-import { InfoLinks } from './info';
+import { InfoLink } from './info';
 import { PromptBuilder } from './prompts';
 import { animateLanding } from './motion';
 
 function Brand() {
-  return <a className="brand" href="#home" aria-label="ABCDE home">
+  return <a className="brand" href="#home" aria-label="VRINDEL home">
     <svg viewBox="0 0 44 34" aria-hidden="true">
-      <path fill="currentColor" d="M0 33 18 1h7L7 33zm11 0L27 5l16 28h-8l-8-14-8 14z"/>
-      <path fill="currentColor" d="m23 33 4-7 4 7z"/>
+      <path transform="translate(0 34) scale(1 -1)" fill="currentColor"
+        d="M0 33 18 1h7L7 33zm11 0L27 5l16 28h-8l-8-14-8 14zm12 0 4-7 4 7z"/>
     </svg>
-    ABCDE
+    VRINDEL
   </a>;
 }
 
@@ -351,41 +351,43 @@ function Plans() {
   </section>;
 }
 
+// Links to /guides, /transparency and the policy pages match the redesign; this folder has no such pages yet.
 function Footer() {
   return <footer>
     <div className="footer-grid">
       <div>
         <Brand/>
-        <p>Five AI models, one conversation.</p>
-        <div className="flex items-center gap-2"><AccountButtons/></div>
+        <p>One conversation across AI models.</p>
+        <div className="links">
+          <a className="replay" href="#intro"><RotateCcwIcon aria-hidden className="size-4"/>Replay intro</a>
+          <a href="#home">Back to top <ArrowUpIcon aria-hidden className="size-4"/></a>
+        </div>
       </div>
       <div className="links">
-        <h3>Product</h3>
+        <h3>Explore</h3>
+        <a href="#preview">Interactive demo</a>
         <a href="#overview">How it works</a>
-        <a href="#models">Models</a>
-        <a href="#modes">Uncensored chat</a>
+        <a href="#models">Model families</a>
         <a href="#plans">Pricing</a>
+        <a href="/#cinema">The Rain Room</a>
       </div>
       <div className="links">
         <h3>Resources</h3>
-        <a href="#preview">Chat preview</a>
-        <a href="#prompts">Prompt library</a>
-        <a href="#faq">Help &amp; FAQ</a>
-        <a href="#home">Back to top <ArrowUpIcon aria-hidden className="size-4"/></a>
+        <a href="/guides">Guides</a>
+        <InfoLink topic="About ABCDE">About</InfoLink>
+        <a href="#faq">Help center</a>
+        <a href="/transparency">AI transparency</a>
       </div>
       <div className="links">
-        <h3>About</h3>
-        <InfoLinks/>
+        <h3>Policies</h3>
+        <InfoLink topic="Terms of use">Terms &amp; conditions</InfoLink>
+        <InfoLink topic="Privacy & data">Privacy policy</InfoLink>
+        <a href="/acceptable-use">Acceptable use</a>
+        <a href="/billing">Billing &amp; refunds</a>
+        <a href="/cookies">Cookies &amp; storage</a>
       </div>
+      <small>© {new Date().getFullYear()} VRINDEL</small>
     </div>
-    <svg className="wordmark" viewBox="0 0 1000 172" aria-hidden="true">
-      <defs><linearGradient id="silver" x1="0" x2="0" y1="0" y2="1">
-        <stop stopColor="#f7faff"/><stop offset=".55" stopColor="#b6bfce"/><stop offset="1" stopColor="#535b68"/>
-      </linearGradient></defs>
-      <text x="0" y="158" textLength="1000" lengthAdjust="spacingAndGlyphs">ABCDE</text>
-    </svg>
-    <Threads/>
-    <small>© {new Date().getFullYear()} ABCDE</small>
   </footer>;
 }
 
@@ -403,7 +405,7 @@ export default function Landing() {
         <h2 id="faq-title">Frequently asked questions</h2>
         <SearchableFaqAccordion/>
       </section>
-      <Footer/>
     </div>
+    <Footer/>
   </main>;
 }
