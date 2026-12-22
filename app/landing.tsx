@@ -16,6 +16,7 @@ import { Field, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { AccountButtons } from './accounts';
 import { InfoLink } from './info';
+import { Plans } from './plans';
 import { PromptBuilder } from './prompts';
 import { animateLanding } from './motion';
 
@@ -299,55 +300,6 @@ function Story({ words }: { words: number }) {
         <div className="mt-8"><SlidingLink href="#plans" label="Compare plans"/></div>
       </section>
     </div>
-  </section>;
-}
-
-const tiers = [
-  { name: 'Core', price: 10, frame: 85 },
-  { name: 'Pro', price: 30, frame: 162 },
-];
-const features = [
-  ['Astra, Fable, Argan', 'Set allowance', 'Unlimited'],
-  ['GPT Soul, Opus', 'Unlimited', 'Unlimited'],
-  ['Uncensored chat', 'Set allowance', 'Unlimited'],
-  ['API access', 'Not included', 'Included'],
-];
-
-function TierHeading({ tier }: { tier: typeof tiers[number] }) {
-  return <div className="tier-head">
-    <img loading="lazy" src={`/motion/ribbons60/assembly-1280/${tier.frame}.webp`} alt=""/>
-    <h3>{tier.name}</h3>
-    <strong>${tier.price}</strong>
-  </div>;
-}
-
-function Plans() {
-  return <section id="plans" aria-labelledby="plans-title">
-    <h2 id="plans-title">Compare plans</h2>
-    <p>Monthly billing in USD. No free trial.</p>
-    <div className="tiers">
-      {tiers.map((tier, index) =>
-        <article key={tier.name}>
-          <Card>
-            <CardHeader><TierHeading tier={tier}/></CardHeader>
-            <CardContent><dl>
-              {features.map(row => <div key={row[0]}><dt>{row[0]}</dt><dd>{row[index+1]}</dd></div>)}
-            </dl></CardContent>
-          </Card>
-        </article>
-      )}
-    </div>
-    {/* The phone comparison uses row and column headers so screen readers can associate each allowance with its plan. */}
-    <table className="comparison" aria-labelledby="plans-title">
-      <thead><tr>
-        <th scope="col">Access</th>
-        {tiers.map(tier => <th key={tier.name} scope="col"><TierHeading tier={tier}/></th>)}
-      </tr></thead>
-      <tbody>{features.map(([name, core, pro]) => <tr key={name}>
-        <th scope="row">{name}</th><td>{core}</td><td>{pro}</td>
-      </tr>)}</tbody>
-    </table>
-    <p className="limits">Both plans have request, concurrency and token speed limits. Astra and Fable may respond more slowly.</p>
   </section>;
 }
 

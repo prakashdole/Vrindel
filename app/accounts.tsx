@@ -1,6 +1,8 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { stripeClient } from '@better-auth/stripe/client';
+import { tiers, type Tier } from '@/lib/plans';
 import { createAuthClient } from 'better-auth/react';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { SocialButtons } from '@/components/examples/c-button-59';
@@ -13,16 +15,30 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '
 import { Spinner } from '@/components/ui/spinner';
 import { InfoLinks } from './info';
 
-const auth = createAuthClient();
+export const auth = createAuthClient({ plugins: [stripeClient({ subscription: true })] });
 type Mode = 'login' | 'signup';
 type Provider = 'google' | 'github';
-type Config = { enabled: boolean; google: boolean; github: boolean };
-type AccountState = { signedIn: boolean; pending: boolean; open: (mode: Mode) => void };
+type Config = { enabled: boolean; google: boolean; github: boolean; billing: boolean };
+type User = { id: string; email: string };
+type AccountState = {
+  userId?: string;
+  pending: boolean;
+  billing: boolean;
+  open: (mode: Mode, plan?: Tier) => void;
+  review?: Tier;
+  setReview: (tier?: Tier) => void;
+};
 const AccountContext = createContext<AccountState | null>(null);
 
+export function useAccount() {
+  const account = useContext(AccountContext);
+  if (!account) throw new Error('Missing account provider.');
+  return account;
+}
+
 export function AccountButtons() {
-  const { signedIn, pending, open } = useContext(AccountContext)!;
-  if (signedIn) return <Button type="button" variant="outline" onClick={() => open('login')}>Account</Button>;
+  const { userId, pending, open } = useAccount();
+  if (userId) return <Button type="button" variant="outline" onClick={() => open('login')}>Account</Button>;
   return <>
     <Button type="button" variant="ghost" disabled={pending} onClick={() => open('login')}>Log in</Button>
     <Button type="button" disabled={pending} onClick={() => open('signup')}>Sign up</Button>
@@ -31,33 +47,51 @@ export function AccountButtons() {
 
 export function Accounts({ children, ...config }: Config & { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>('login');
+  const [plan, setPlan] = useState<Tier>();
+  const [review, setReview] = useState<Tier>();
   const [open, setOpen] = useState(false);
   const [failedRedirect, setFailedRedirect] = useState(false);
   useEffect(() => {
     const url = new URL(location.href);
-    if (!url.searchParams.has('error')) return;
-    setFailedRedirect(true);
-    setOpen(true);
+    if (!url.searchParams.has('error') && !url.searchParams.has('review')) return;
+    if (url.searchParams.has('error')) {
+      setFailedRedirect(true);
+      setOpen(true);
+    } else {
+      setReview(tiers.find(tier => tier.id === url.searchParams.get('review')));
+    }
+    url.searchParams.delete('review');
     url.searchParams.delete('error');
     url.searchParams.delete('error_description');
     history.replaceState(history.state, '', url);
   }, []);
 
-  const show = (next: Mode) => {
+  const show = (next: Mode, tier?: Tier) => {
+    setPlan(tier);
     setMode(next);
     setOpen(true);
   };
-  const dialog = (email?: string, pending = false, failed = false) =>
-    <AccountContext.Provider value={{ signedIn: !!email, pending, open: show }}>
+  const dialog = (user?: User, pending = false, failed = false) =>
+    <AccountContext.Provider value={{
+      userId: user?.id, pending, billing: config.billing, open: show, review, setReview,
+    }}>
       {children}
-      <Dialog open={open} onOpenChange={setOpen} onOpenChangeComplete={value => {
-        if (!value) setFailedRedirect(false);
+      <Dialog open={open} onOpenChange={value => {
+        setOpen(value);
+        if (!value) setPlan(undefined);
+      }} onOpenChangeComplete={value => {
+        if (!value) {
+          // Hand focus to review only after the account dialog has finished closing.
+          setFailedRedirect(false);
+          setReview(plan);
+          setPlan(undefined);
+        }
       }}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto">
           {!config.enabled || failed ? <DialogHeader>
             <DialogTitle>Sign-in unavailable</DialogTitle>
             <DialogDescription>You can still try the chat preview and build prompts without an account.</DialogDescription>
-          </DialogHeader> : <AccountForm key={mode} mode={mode} config={config} email={email}
+          </DialogHeader> : <AccountForm key={mode} mode={mode} config={config} email={user?.email} plan={plan}
             onSwitch={setMode} close={() => setOpen(false)} failedRedirect={failedRedirect}/>}
         </DialogContent>
       </Dialog>
@@ -66,13 +100,13 @@ export function Accounts({ children, ...config }: Config & { children: ReactNode
   return config.enabled ? <Session>{dialog}</Session> : dialog();
 }
 
-function Session({ children }: { children: (email?: string, pending?: boolean, failed?: boolean) => ReactNode }) {
+function Session({ children }: { children: (user?: User, pending?: boolean, failed?: boolean) => ReactNode }) {
   const session = auth.useSession();
-  return children(session.data?.user.email, session.isPending, !!session.error);
+  return children(session.data?.user, session.isPending, !!session.error);
 }
 
-function AccountForm({ mode, config, email, onSwitch, close, failedRedirect }: {
-  mode: Mode; config: Config; email?: string; onSwitch: (mode: Mode) => void;
+function AccountForm({ mode, config, email, plan, onSwitch, close, failedRedirect }: {
+  mode: Mode; config: Config; email?: string; plan?: Tier; onSwitch: (mode: Mode) => void;
   close: () => void; failedRedirect: boolean;
 }) {
   const signup = mode === 'signup';
@@ -92,7 +126,8 @@ function AccountForm({ mode, config, email, onSwitch, close, failedRedirect }: {
         if (result.error) setError('Couldn’t log out. Please try again.');
         else close();
       } else if (typeof action === 'string') {
-        const result = await auth.signIn.social({ provider: action, callbackURL: '/#home', errorCallbackURL: '/#home' });
+        const callbackURL = plan ? '/?review=' + plan.id + '#plans' : '/#home';
+        const result = await auth.signIn.social({ provider: action, callbackURL, errorCallbackURL: '/#home' });
         if (result.error) setError('Couldn’t start sign-in. Try your work email.');
       } else {
         const address = String(action.get('email')).trim();
@@ -116,7 +151,8 @@ function AccountForm({ mode, config, email, onSwitch, close, failedRedirect }: {
     <DialogHeader>
       <DialogTitle>{email ? 'Your account' : signup ? 'Sign up for ABCDE' : 'Log in to ABCDE'}</DialogTitle>
       <DialogDescription className="break-words">
-        {email ? email : signup ? 'Creating an account won’t start a subscription.' : 'Continue with your existing account.'}
+        {email || (plan ? `Continue to review ${plan.name} at $${plan.price} USD per month. Signing in won’t start a subscription.` :
+          signup ? 'Creating an account won’t start a subscription.' : 'Continue with your existing account.')}
       </DialogDescription>
     </DialogHeader>
     <form method="post" className="flex flex-col gap-4" onSubmit={event => {

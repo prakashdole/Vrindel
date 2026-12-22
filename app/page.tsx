@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { authEnabled, socialProviders } from '@/lib/auth-config';
+import { authEnabled, billingConfig, socialProviders } from '@/lib/auth-config';
 import { Accounts } from './accounts';
 import Landing from './landing';
 import './ui.css';
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default async function Home() {
   await connection();
   return <TooltipProvider>
-    <Accounts enabled={authEnabled} google={!!socialProviders.google} github={!!socialProviders.github}>
+    <Accounts enabled={authEnabled} billing={!!billingConfig} google={!!socialProviders.google} github={!!socialProviders.github}>
       <Landing/>
     </Accounts>
   </TooltipProvider>;

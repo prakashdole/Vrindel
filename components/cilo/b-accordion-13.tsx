@@ -33,6 +33,12 @@ const FAQ = [
       "Core has set allowances for Astra, Fable, Argan and uncensored chat. Pro removes those allowances and adds API access. Both plans have limits on request frequency, simultaneous requests and generation speed.",
   },
   {
+    value: "billing",
+    question: "How does monthly billing work?",
+    answer:
+      "Core is $10 USD per month and Pro is $30 USD per month. Both renew monthly until canceled, with no free trial. This preview supports Stripe test payments only. When connected, Manage billing opens Stripe’s customer portal.",
+  },
+  {
     value: "safety",
     question: "What does uncensored chat mean?",
     answer:

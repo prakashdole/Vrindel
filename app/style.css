@@ -212,7 +212,7 @@ main .preview h2 { font-size: clamp(2rem, 3.85vw, 3.625rem) }
 .tiers dl div:last-child { padding-bottom: 0 }
 .tiers dt { color: var(--muted-foreground) }
 .tiers dd { margin: 0; font-weight: 600; text-align: right }
-.comparison { display: none }
+.comparison, .mobile-plans { display: none }
 #plans .limits { font-size: 0.9375rem; max-width: 86ch; margin-top: 1.3125rem }
 footer { background: var(--card); border-top: 1px solid var(--rule); color: var(--muted-foreground) }
 .split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 7%; align-items: start; padding-block: calc(var(--nav-clear) + 3svh) clamp(4rem, 10svh, 7.75rem); border-bottom: 1px solid var(--rule) }
@@ -256,6 +256,7 @@ footer small { grid-column: 1 / -1; padding-top: 1.5rem; border-top: 1px solid v
 }
 @media (max-width: 800px), (orientation: portrait) {
   .tiers { display: none }
+  .mobile-plans { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1rem }
   .comparison {
     position: relative;
     display: table;
@@ -339,7 +340,8 @@ footer small { grid-column: 1 / -1; padding-top: 1.5rem; border-top: 1px solid v
   .motion .artwork, .figure { opacity: 1 !important }
 }
 @media (scripting: none) {
-  .tools, .conversation fieldset, #prompts, footer button, .conversation button { display: none }
+  .tools, .conversation fieldset, #prompts, footer button, .conversation button,
+  .mobile-plans, #plans button, [href="#prompts"], #models [data-slot="dialog-trigger"] { display: none }
   @media (max-width: 940px) {
     .nav { position: absolute }
     #sections { display: flex; flex-wrap: wrap; column-gap: 16px; font-size: 13px; padding-block: 0 }

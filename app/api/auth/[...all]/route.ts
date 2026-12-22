@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { betterAuth } from 'better-auth';
 import { toNextJsHandler } from 'better-auth/next-js';
 import { authEnabled, authURL, socialProviders } from '@/lib/auth-config';
+import { billingPlugins, checkPlan } from '@/lib/stripe';
 
 async function createAuth() {
   mkdirSync('.data', { recursive: true, mode: 0o700 });
@@ -15,6 +16,8 @@ async function createAuth() {
     secret: process.env.BETTER_AUTH_SECRET || randomBytes(32).toString('base64url'),
     emailAndPassword: { enabled: true, minPasswordLength: 12 },
     socialProviders,
+    plugins: billingPlugins(),
+    hooks: { before: checkPlan },
     account: { encryptOAuthTokens: true, accountLinking: { enabled: false } },
     advanced: { cookiePrefix: 'abcde' },
     rateLimit: { enabled: true },
