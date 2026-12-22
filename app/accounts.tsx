@@ -149,7 +149,7 @@ function AccountForm({ mode, config, email, plan, onSwitch, close, failedRedirec
 
   return <>
     <DialogHeader>
-      <DialogTitle>{email ? 'Your account' : signup ? 'Sign up for ABCDE' : 'Log in to ABCDE'}</DialogTitle>
+      <DialogTitle>{email ? 'Your account' : signup ? 'Sign up for Vrindel' : 'Log in to Vrindel'}</DialogTitle>
       <DialogDescription className="break-words">
         {email || (plan ? `Continue to review ${plan.name} at $${plan.price} USD per month. Signing in won’t start a subscription.` :
           signup ? 'Creating an account won’t start a subscription.' : 'Continue with your existing account.')}
@@ -192,7 +192,7 @@ function AccountForm({ mode, config, email, plan, onSwitch, close, failedRedirec
       <Button type="submit" disabled={busy}>{busy && <Spinner data-icon="inline-start"/>}{submit}</Button>
     </form>
     {!email && <div className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
-      {signup ? 'Already have an account?' : 'New to ABCDE?'}
+      {signup ? 'Already have an account?' : 'New to Vrindel?'}
       <Button type="button" variant="link" disabled={busy} onClick={() => onSwitch(signup ? 'login' : 'signup')}>
         {signup ? 'Log in' : 'Sign up'}
       </Button>

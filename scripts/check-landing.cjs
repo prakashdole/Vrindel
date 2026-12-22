@@ -263,7 +263,7 @@ async function checkTools(browser) {
     assert.match(await dialog.getByRole('textbox').inputValue(), /A study schedule/);
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
-    for (const [label, title] of [['About', 'About ABCDE'], ['Terms & conditions', 'Terms of use'], ['Privacy policy', 'Privacy & data']]) {
+    for (const [label, title] of [['About Vrindel', 'About Vrindel'], ['Terms of use', 'Terms of use'], ['Privacy & data', 'Privacy & data']]) {
       await button(label).click();
       await dialog.getByRole('heading', { name: title }).waitFor();
       await page.keyboard.press('Escape');

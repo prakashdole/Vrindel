@@ -9,8 +9,7 @@ import './style.css';
 import './look.css';
 
 export const metadata: Metadata = {
-  title: 'Multi-model AI chat',
-  description: 'Explore Astra, Fable, Argan, GPT Soul and Opus in one AI chat workspace. Compare monthly plans from $10.',
+  description: 'Explore how Vrindel lets you switch AI models in one conversation. Try a scripted chat, compare answers and build a prompt in your browser.',
 };
 
 export default async function Home() {

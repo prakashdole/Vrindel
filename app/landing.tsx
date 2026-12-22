@@ -32,7 +32,7 @@ function Brand() {
 
 const sections = [
   ['#preview', 'Chat preview'], ['#models', 'Models'], ['#modes', 'Uncensored'],
-  ['#prompts', 'Prompts'], ['#plans', 'Pricing'], ['#faq', 'FAQ'],
+  ['#prompts', 'Examples'], ['#plans', 'Pricing'], ['#faq', 'FAQ'],
 ];
 
 function Navigation() {
@@ -97,12 +97,15 @@ function Entrance() {
           sizes="(orientation: portrait) 100svh, 100vw"/>
       </div>
       <div className="welcome motion-safe:animate-in motion-safe:fade-in duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]">
-        <h1>Switch models.<br/>Keep the thread.</h1>
-        <p>Plan, write, and code with five AI models in the same chat.</p>
+        <h1 aria-label="Why settle for one AI?">
+          Why settle<br aria-hidden="true"/>
+          for one AI?
+        </h1>
+        <p>From frontier to Uncensored, all in one chat.</p>
         <div className="switch-action">
           <Threads/>
-          <SlidingLink href="#preview" label="Try the demo"/>
-          <Button nativeButton={false} render={<a href="#plans"/>} variant="outline" size="lg">Compare plans</Button>
+          <SlidingLink href="#preview" label="See how it works"/>
+          <Button nativeButton={false} render={<a href="#models"/>} variant="outline" size="lg">Explore models</Button>
         </div>
       </div>
     </div>
@@ -284,11 +287,12 @@ function Story({ words }: { words: number }) {
     </div></div>
     <div className="chapters">
       <section className="chapter process">
-        <div className="process-copy">
+        <div className="process-copy" data-revealed={words >= 6 ? '' : undefined}>
           <h2>
-            <VoiceWords className="block" text="Plan with Astra." said={words}/>{' '}
-            <VoiceWords className="block" text="Write with Fable." said={words - 3}/>
+            <VoiceWords className="block" text="From a blueprint" said={words}/>{' '}
+            <VoiceWords className="block" text="to a breakthrough." said={words - 3}/>
           </h2>
+          <p className="process-tagline">Perfect it with another.</p>
         </div>
       </section>
       <Preview/>
@@ -303,7 +307,6 @@ function Story({ words }: { words: number }) {
   </section>;
 }
 
-// Links to /guides, /transparency and the policy pages match the redesign; this folder has no such pages yet.
 function Footer() {
   return <footer>
     <div className="footer-grid">
@@ -316,29 +319,27 @@ function Footer() {
         </div>
       </div>
       <div className="links">
-        <h3>Explore</h3>
-        <a href="#preview">Interactive demo</a>
-        <a href="#overview">How it works</a>
-        <a href="#models">Model families</a>
+        <h3>Product</h3>
+        <a href="#preview">Chat preview</a>
+        <a href="#models">Models</a>
+        <a href="#modes">Uncensored</a>
         <a href="#plans">Pricing</a>
-        <a href="/#cinema">The Rain Room</a>
       </div>
       <div className="links">
-        <h3>Resources</h3>
-        <a href="/guides">Guides</a>
-        <InfoLink topic="About ABCDE">About</InfoLink>
-        <a href="#faq">Help center</a>
-        <a href="/transparency">AI transparency</a>
+        <h3>Explore</h3>
+        <a href="#overview">How it works</a>
+        <a href="#preview">Chat preview</a>
+        <a href="#prompts">Examples</a>
+        <a href="#faq">FAQ</a>
       </div>
       <div className="links">
-        <h3>Policies</h3>
-        <InfoLink topic="Terms of use">Terms &amp; conditions</InfoLink>
-        <InfoLink topic="Privacy & data">Privacy policy</InfoLink>
-        <a href="/acceptable-use">Acceptable use</a>
-        <a href="/billing">Billing &amp; refunds</a>
-        <a href="/cookies">Cookies &amp; storage</a>
+        <h3>Information</h3>
+        <InfoLink topic="About Vrindel">About Vrindel</InfoLink>
+        <InfoLink topic="Privacy & data">Privacy &amp; data</InfoLink>
+        <InfoLink topic="Terms of use">Terms of use</InfoLink>
+        <InfoLink topic="Accessibility">Accessibility</InfoLink>
       </div>
-      <small>© {new Date().getFullYear()} VRINDEL</small>
+      <small>© {new Date().getFullYear()} Vrindel</small>
     </div>
   </footer>;
 }

@@ -10,7 +10,7 @@ async function createAuth() {
   mkdirSync('.data', { recursive: true, mode: 0o700 });
   const database = new DatabaseSync(process.env.AUTH_DATABASE_PATH || '.data/accounts.sqlite');
   const auth = betterAuth({
-    appName: 'ABCDE',
+    appName: 'Vrindel',
     database,
     baseURL: authURL || { allowedHosts: ['localhost:*', '127.0.0.1:*'], protocol: 'http' },
     secret: process.env.BETTER_AUTH_SECRET || randomBytes(32).toString('base64url'),
