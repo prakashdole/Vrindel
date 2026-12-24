@@ -63,6 +63,10 @@ async function check(browser, width, height) {
     else await cue.click();
     await frame('ribbon', 546);
     await page.waitForSelector('.open h1');
+    assert.equal((await page.locator('h1').innerText()).replace(/\s+/g, ' ').trim(), 'Why settle for one AI?');
+    assert.equal(await page.locator('.welcome > p').innerText(), 'From frontier to Uncensored, all in one chat.');
+    assert.equal((await page.locator('.welcome a[href="#preview"]').innerText()).trim(), 'See how it works');
+    assert.equal((await page.locator('.welcome a[href="#models"]').innerText()).trim(), 'Explore models');
     assert.equal(await page.locator('.skip, .sound, audio').count(), 0);
     if (width === 3840) await page.waitForFunction(() => document.querySelector('#ribbon').width === 3840, undefined, {timeout: 4000});
     await jump('#overview');
@@ -71,8 +75,9 @@ async function check(browser, width, height) {
       const sketch = document.querySelector('.sketch');
       return sketch.naturalWidth && getComputedStyle(sketch).opacity === '1';
     });
-    await page.waitForFunction(() => document.querySelectorAll('.process [data-slot=voice-words-word][data-said]').length === 0);
+    assert.equal(await page.locator('.process h2 .sr-only').innerText(), 'From planning to perfection.');
     await jump('#preview');
+    assert.equal(await page.locator('#preview-title').getAttribute('aria-label'), 'One conversation. Different minds.');
     await frame('robot', 124);
     if (width >= 1280) {
       const portrait = await page.locator('.figure').boundingBox();
@@ -83,19 +88,25 @@ async function check(browser, width, height) {
     }
     const original = page.locator('.conversation .exchange').first();
     const context = await original.innerText();
-    assert.match(context, /50 beta spots/);
-    const choices = page.getByRole('radio');
+    assert.match(context, /astronaut stranded on a moon/);
+    const choices = page.locator('#preview').getByRole('radio');
     assert.equal(await choices.count(), 4);
-    for (const name of ['Argan', 'GPT Soul 6.1', 'Opus', 'Fable 5.1']) {
+    const replies = {
+      Claude: /terrified of being alone/,
+      Gemini: /keeping a log/,
+      Grok: /targeting system/,
+      'Open model': /unanswered calls/,
+    };
+    for (const name of ['Claude', 'Gemini', 'Grok', 'Open model']) {
       const choice = page.getByRole('radio', { name });
       await choice.click();
       assert.equal(await choice.getAttribute('aria-checked'), 'true');
       assert.equal(await original.innerText(), context);
       assert.equal(await page.locator('.follow-up strong').innerText(), name);
-      assert.match(await page.locator('.follow-up .answer p').innerText(), /\b50\b/);
+      assert.match(await page.locator('.follow-up .answer p').innerText(), replies[name]);
     }
     await jump('#models');
-    await page.waitForFunction(() => document.querySelectorAll('.process [data-slot=voice-words-word][data-said]').length === 6);
+    assert.equal(await page.locator('.process h2 .sr-only').innerText(), 'From planning to perfection.');
     await frame('robot', 124);
     await page.evaluate(() => scrollBy({top: innerHeight * .55, behavior: 'instant'}));
     await page.waitForFunction(() => {
@@ -117,24 +128,25 @@ async function check(browser, width, height) {
     }
     await first.click();
     await jump('#modes');
+    assert.equal(await page.locator('#modes h2').getAttribute('aria-label'), 'Fewer filters. Your choice.');
     await frame('robot', 1);
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.optic')).opacity === '1');
     assert.equal(await page.locator('#modes button').count(), 0);
-    await page.locator('#modes a[href="#plans"]').click();
-    await page.waitForFunction(() => {
-      const top = document.querySelector('#plans').getBoundingClientRect().top;
-      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-      return location.hash === '#plans' && (Math.abs(top) < 2 || atEnd);
-    });
-    const prices = page.locator('.tier-head strong:visible');
-    assert.deepEqual(await prices.allInnerTexts(), ['$10', '$30']);
-    assert(await prices.evaluateAll(nodes => nodes.every(node => node.getBoundingClientRect().bottom <= innerHeight)));
-    assert(await page.locator('.limits').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight + 1));
-    assert.equal(await page.locator('.comparison tbody tr').count(), 4);
-    assert.equal(await page.locator('.tiers article').count(), 2);
+    await page.locator('#modes a[href="#demo"]').click();
+    await page.waitForFunction(() => location.hash === '#demo');
+    await page.locator('#demo-title').waitFor();
+    await page.locator('#demo .demo-transcript').waitFor();
+    await page.locator('#plans').scrollIntoViewIfNeeded();
+    const prices = page.locator('.plan-option b');
+    assert.deepEqual(await prices.allInnerTexts(), ['$10 / month', '$30 / month']);
+    assert.deepEqual(await page.locator('.api-card p').allInnerTexts(), ['API access', 'Coming soon']);
+    assert.equal(await page.locator('.api-card a, .api-card button').count(), 0);
+    assert.equal(await page.locator('#plans-title').innerText(), 'Every model. Choose how much you use.');
+    assert.equal(await page.locator('.plan-option').count(), 2);
     await jump('#faq');
+    assert.equal(await page.locator('#faq-title').innerText(), 'A few things you might be wondering.');
     const questions = page.locator('#faq [data-slot=accordion-trigger]');
-    assert(await questions.count() >= 6);
+    assert.equal(await questions.count(), 12);
     await questions.first().click();
     assert.equal(await questions.first().getAttribute('aria-expanded'), 'true');
     await page.locator('#faq [data-slot=accordion-content]').first().waitFor({ state: 'visible' });
@@ -150,6 +162,7 @@ async function check(browser, width, height) {
     assert(!await page.locator('.replay').isVisible());
     assert.equal(await page.locator('#ribbon').getAttribute('data-frame'), null);
     await jump('#home');
+    assert.equal(await page.locator('#closing-title').innerText(), 'So, what would you like to ask?');
     assert(await page.locator('h1').evaluate(el => el.getBoundingClientRect().bottom < innerHeight));
     assert.deepEqual(errors, []);
     console.log(engine.name(), width, height, 'passed');
@@ -179,9 +192,9 @@ async function checkNavigation(browser, width, height) {
     assert(await page.locator('h1').evaluate(el => el.getBoundingClientRect().top > 0));
     await activate('.welcome a[href="#preview"]');
     await at('#preview');
-    await page.getByRole('radio', {name:'Fable 5.1'}).focus();
+    await page.getByRole('radio', {name:'Claude'}).focus();
     await page.keyboard.press('ArrowRight');
-    assert.equal(await page.locator('.follow-up strong').innerText(), 'Argan');
+    assert.equal(await page.locator('.follow-up strong').innerText(), 'Gemini');
     if (mobile) {
       await activate('.menu button');
       await page.keyboard.press('Escape');
@@ -221,9 +234,11 @@ async function checkTools(browser) {
   const button = name => page.getByRole('button', { name, exact: true });
   try {
     await page.goto(site + '#preview');
+    await page.waitForSelector('#preview-title');
+    assert.equal(await page.locator('#preview-title').getAttribute('aria-label'), 'One conversation. Different minds.');
     await page.waitForSelector('main:not(.motion)');
     await button('Copy chat').click();
-    assert.match(await page.evaluate(() => window.copied), /Astra 6:[\s\S]*Fable 5.1:/);
+    assert.match(await page.evaluate(() => window.copied), /GPT:[\s\S]*Claude:/);
     await button('Copy latest reply').click();
     assert.equal(await page.evaluate(() => window.copied), await page.locator('.follow-up .answer p').innerText());
     await button('Compare models').click();
@@ -238,7 +253,7 @@ async function checkTools(browser) {
       await page.getByRole('tab', { name }).click();
       await page.waitForFunction(() => document.querySelectorAll('[role=tabpanel]:not([hidden])').length === 1);
     };
-    for (const [task, starter] of [['Plan', 'A weekend trip'], ['Write', 'A cover letter'], ['Code', 'A CSV parser'], ['Learn', 'Black holes']]) {
+    for (const [task, starter] of [['Explore', 'A laptop for university'], ['Write', 'A cover letter'], ['Research', 'Electric vehicles'], ['Learn', 'Black holes'], ['Plan', 'A weekend trip']]) {
       await selectTask(task);
       assert(await build.isDisabled());
       await button(starter).click();
@@ -277,10 +292,77 @@ async function checkTools(browser) {
   }
 }
 
+async function checkFeel(browser, width, height) {
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 600 });
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  const requests = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  page.on('request', request => { if (request.method() !== 'GET') requests.push(request.url()); });
+  const jump = selector => page.locator(selector).evaluate(element => element.scrollIntoView({ behavior: 'instant' }));
+  const painted = selector => page.waitForFunction(selector => {
+    const canvas = document.querySelector(selector + ' canvas');
+    return canvas && canvas.width > 0 && getComputedStyle(canvas).visibility === 'visible';
+  }, selector);
+  try {
+    await page.goto(site);
+    for (const place of ['#home', '#models', '#plans', 'footer']) {
+      await jump(place);
+      await page.locator('header.nav .brand').waitFor();
+      // Flush with the top and edge to edge, once it has slid in.
+      await page.waitForFunction(width => {
+        const { x, y, width: wide } = document.querySelector('header.nav').getBoundingClientRect();
+        return x === 0 && y === 0 && wide === width;
+      }, width, { timeout: 2000 });
+    }
+    await jump('#preview');
+    await jump('#capabilities');
+    const guests = page.getByRole('slider', { name: 'Guests' });
+    const total = page.locator('.quotes > p');
+    for (const [count, text] of [['30', 'The terrace saves ₹1,000.'], ['24', 'The café saves ₹2,000.'], ['28', 'Both cost the same at 28 guests.']]) {
+      await guests.fill(count);
+      assert.equal(await total.innerText(), text);
+    }
+    await page.getByRole('switch', { name: /venue-quotes/ }).click();
+    await page.getByText('2 of 3 sources').waitFor();
+    await page.locator('.versions').getByRole('button', { name: 'Previous version' }).click();
+    await page.getByText('Thank you for sorting out the heating so quickly.').waitFor();
+    await jump('#plans');
+    const plan = name => page.locator('.plan-option').filter({ hasText: name });
+    for (const name of ['Pro', 'Core', 'Pro', 'Core', 'Pro']) await plan(name).click();
+    await page.getByRole('button', { name: 'Choose Pro', exact: true }).waitFor();
+    assert.equal(await page.locator('.plan-summary h3').innerText(), 'Pro');
+    assert.equal(await page.getByRole('radio', { checked: true }).locator('xpath=ancestor::label').locator('strong').innerText(), 'Pro');
+    await page.waitForFunction(() => !/Generous/.test(document.querySelector('.plan-summary').innerText));
+    await jump('.closing');
+    await painted('.closing-mark');
+    assert.deepEqual(requests, [], 'Examples must not send anything');
+    await page.getByLabel('Your question').fill('Plan a birthday dinner');
+    await page.getByRole('button', { name: 'Start chatting' }).click();
+    await page.waitForURL('**/chat');
+    await page.getByRole('heading', { name: 'Sign in to chat' }).waitFor();
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('vrindel:chat-draft')), 'Plan a birthday dinner');
+    // Without motion, every animated word is simply there.
+    const still = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+    await still.goto(site);
+    await still.waitForSelector('main:not(.motion)');
+    assert.equal(await still.locator('[data-reveal]').evaluateAll(all => all.filter(el =>
+      getComputedStyle(el).opacity !== '1' || getComputedStyle(el).filter !== 'none').length), 0);
+    await still.close();
+    assert.deepEqual(errors, []);
+    console.log(engine.name(), width, 'navigation bar, mark dots, examples, plan switching, draft handoff and still text passed');
+  } finally {
+    await page.close();
+  }
+}
+
 (async () => {
   const browser = await engine.launch();
   try {
     await checkTools(browser);
+    await checkFeel(browser, 1440, 900);
+    await checkFeel(browser, 390, 844);
     for (const [width, height] of [[1440, 900], [390, 844], [375, 667], [1280, 720], [3840, 2160]]) {
       await check(browser, width, height);
     }

@@ -38,9 +38,12 @@ export function useAccount() {
 
 export function AccountButtons() {
   const { userId, pending, open } = useAccount();
-  if (userId) return <Button type="button" variant="outline" onClick={() => open('login')}>Account</Button>;
+  if (userId) return <>
+    <Button nativeButton={false} render={<a href="/chat"/>} variant="outline">Open chat</Button>
+    <Button type="button" variant="outline" onClick={() => open('login')}>Account</Button>
+  </>;
   return <>
-    <Button type="button" variant="ghost" disabled={pending} onClick={() => open('login')}>Log in</Button>
+    <Button type="button" variant="ghost" disabled={pending} onClick={() => open('login')}>Sign in</Button>
     <Button type="button" disabled={pending} onClick={() => open('signup')}>Sign up</Button>
   </>;
 }
@@ -113,7 +116,7 @@ function AccountForm({ mode, config, email, plan, onSwitch, close, failedRedirec
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(failedRedirect ? 'Sign-in didn’t finish. Try again or use your work email.' : '');
-  const submit = email ? 'Log out' : signup ? 'Create account' : 'Log in';
+  const submit = email ? 'Log out' : signup ? 'Create account' : 'Sign in';
   const unavailable = [!config.google && 'Google', !config.github && 'GitHub'].filter(Boolean);
 
   async function run(action: FormData | Provider | 'logout') {
@@ -149,7 +152,7 @@ function AccountForm({ mode, config, email, plan, onSwitch, close, failedRedirec
 
   return <>
     <DialogHeader>
-      <DialogTitle>{email ? 'Your account' : signup ? 'Sign up for Vrindel' : 'Log in to Vrindel'}</DialogTitle>
+      <DialogTitle>{email ? 'Your account' : signup ? 'Sign up for Vrindel' : 'Sign in to Vrindel'}</DialogTitle>
       <DialogDescription className="break-words">
         {email || (plan ? `Continue to review ${plan.name} at $${plan.price} USD per month. Signing in won’t start a subscription.` :
           signup ? 'Creating an account won’t start a subscription.' : 'Continue with your existing account.')}
@@ -167,9 +170,9 @@ function AccountForm({ mode, config, email, plan, onSwitch, close, failedRedirec
         <FieldSeparator/>
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="work-email">Work email</FieldLabel>
+            <FieldLabel htmlFor="work-email">Email</FieldLabel>
             <Input id="work-email" name="email" type="email" autoComplete="email" maxLength={254}
-              placeholder="you@company.com" disabled={busy} required/>
+              placeholder="you@example.com" disabled={busy} required/>
           </Field>
           <Field>
             <FieldLabel htmlFor="password">Password</FieldLabel>
@@ -194,7 +197,7 @@ function AccountForm({ mode, config, email, plan, onSwitch, close, failedRedirec
     {!email && <div className="flex items-center justify-center gap-1 text-sm text-muted-foreground">
       {signup ? 'Already have an account?' : 'New to Vrindel?'}
       <Button type="button" variant="link" disabled={busy} onClick={() => onSwitch(signup ? 'login' : 'signup')}>
-        {signup ? 'Log in' : 'Sign up'}
+        {signup ? 'Sign in' : 'Sign up'}
       </Button>
     </div>}
     {!email && <div className="flex items-center justify-center gap-2">

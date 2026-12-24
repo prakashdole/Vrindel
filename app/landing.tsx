@@ -1,24 +1,36 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { MotionConfig, motion, useScroll } from 'motion/react';
 import { ArrowUpIcon, MessageSquareIcon, RotateCcwIcon } from 'lucide-react';
+import DecryptedText from '@/components/DecryptedText';
 import { SearchableFaqAccordion } from '@/components/cilo/b-accordion-13';
 import { CopyButton } from '@/components/examples/c-button-42';
 import { MenuButton } from '@/components/examples/c-button-43';
 import { SlidingLink } from '@/components/examples/c-button-53';
 import { Badge } from '@/components/reui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { BorderBeam } from '@/components/ui/border-beam';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { VoiceWords } from '@/components/ui/cilo/voice-words/voice-words';
+import { RollText } from '@/components/vrindel/roll-text';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Field, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Dots } from '@/components/vrindel/dots';
+import { Headline, HeroTitle, Rise, Words } from '@/components/vrindel/headline';
+import { cutHeroFrame } from '@/components/vrindel/hero-cut';
+import { Starfield } from '@/components/vrindel/starfield';
 import { AccountButtons } from './accounts';
+import { Capabilities } from './capabilities';
 import { InfoLink } from './info';
 import { Plans } from './plans';
 import { PromptBuilder } from './prompts';
 import { animateLanding } from './motion';
+import {
+  branches, comparisonAnswers, comparisonQuestion, darkerAsk, darkerLines, defaultBranch,
+  families, firstPrompt, firstReply, followUp, transcript, type Branch,
+} from '@/lib/story';
 
 function Brand() {
   return <a className="brand" href="#home" aria-label="VRINDEL home">
@@ -37,6 +49,8 @@ const sections = [
 
 function Navigation() {
   const [expanded, setExpanded] = useState(false);
+  const [hovered, setHovered] = useState<string>();
+  const { scrollYProgress } = useScroll();
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -69,10 +83,71 @@ function Navigation() {
         <MenuButton ref={toggle} open={expanded} onToggle={() => setExpanded(!expanded)}/>
       </div>
     </div>
-    <nav id="sections" aria-label="Main">
-      {sections.map(([href, title]) => <a className="transition-colors" href={href} key={href}>{title}</a>)}
+    <nav id="sections" aria-label="Main" onPointerLeave={() => setHovered(undefined)}>
+      {sections.map(([href, title]) => <a className="transition-colors" href={href} key={href} onPointerEnter={() => setHovered(href)}>
+        {hovered === href && <motion.i className="nav-pill" layoutId="nav-pill" aria-hidden="true"
+          transition={{ type: 'spring', stiffness: 480, damping: 38 }}/>}
+        <span>{title}</span>
+      </a>)}
     </nav>
+    <motion.i className="nav-progress" aria-hidden="true" style={{ scaleX: scrollYProgress }}/>
   </header>;
+}
+
+function HeroStars() {
+  const [active, setActive] = useState(false);
+  const [cutReady, setCutReady] = useState(false);
+  useEffect(() => {
+    const intro = document.querySelector('.intro');
+    if (!intro) return;
+    const sync = () => setActive(intro.hasAttribute('data-hero-stars'));
+    sync();
+    const watch = new MutationObserver(sync);
+    watch.observe(intro, { attributes: true, attributeFilter: ['data-hero-stars'] });
+    return () => watch.disconnect();
+  }, []);
+  useEffect(() => {
+    const intro = document.querySelector('.intro');
+    const artwork = document.querySelector('.artwork');
+    const frame = document.querySelector<HTMLImageElement>('.artwork .end-frame');
+    if (!intro || !artwork || !frame) return;
+    let canvas: HTMLCanvasElement | null = null;
+    let source = '';
+    let cancelled = false;
+    setCutReady(false);
+    const paint = () => {
+      const next = frame.currentSrc || frame.src;
+      if (!next) return;
+      if (next === source && canvas) {
+        intro.toggleAttribute('data-hero-cut', active);
+        setCutReady(active);
+        return;
+      }
+      cutHeroFrame(next).then(cut => {
+        if (cancelled) {
+          cut.remove();
+          return;
+        }
+        canvas?.remove();
+        canvas = cut;
+        artwork.appendChild(canvas);
+        source = next;
+        intro.toggleAttribute('data-hero-cut', active);
+        setCutReady(active);
+      }).catch(() => { /* Keep the flat frame if the cut cannot decode. */ });
+    };
+    const onLoad = () => paint();
+    frame.addEventListener('load', onLoad);
+    if (frame.complete) paint();
+    if (!active) intro.removeAttribute('data-hero-cut');
+    return () => {
+      cancelled = true;
+      frame.removeEventListener('load', onLoad);
+      canvas?.remove();
+      intro.removeAttribute('data-hero-cut');
+    };
+  }, [active]);
+  return active && cutReady ? <Starfield className="hero-stars" background="transparent"/> : null;
 }
 
 function Entrance() {
@@ -80,6 +155,7 @@ function Entrance() {
     <div id="home" tabIndex={-1}/>
     <Navigation/>
     <div className="stage">
+      <HeroStars/>
       <a className="cue transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] inert:opacity-0" href="#home">
         <span>Scroll to begin</span><span>Swipe up</span>
         <svg width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" aria-hidden="true">
@@ -96,131 +172,73 @@ function Entrance() {
           srcSet="/motion/ribbons60/reveal-1280/266.webp 1280w, /motion/ribbons60/reveal-1920/266.webp 1920w, /motion/ribbons60/reveal-3840/266.webp 3840w"
           sizes="(orientation: portrait) 100svh, 100vw"/>
       </div>
-      <div className="welcome motion-safe:animate-in motion-safe:fade-in duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]">
-        <h1 aria-label="Why settle for one AI?">
-          Why settle<br aria-hidden="true"/>
-          for one AI?
-        </h1>
-        <p>From frontier to Uncensored, all in one chat.</p>
-        <div className="switch-action">
-          <Threads/>
+      <div className="welcome">
+        <HeroTitle lines={['Why settle', 'for one AI?']}/>
+        <p><Words text="From frontier to Uncensored, all in one chat." delay={0.65} stagger={0.045}/></p>
+        <Rise className="switch-action" delay={1}>
           <SlidingLink href="#preview" label="See how it works"/>
           <Button nativeButton={false} render={<a href="#models"/>} variant="outline" size="lg">Explore models</Button>
-        </div>
+        </Rise>
       </div>
     </div>
   </section>;
 }
 
-const astra = {
-  name: 'Astra 6', task: 'Planning',
-  prompt: 'We’re opening 50 beta spots on Friday. How should we announce it?',
-  reply: 'Email the waitlist on Thursday. Open all 50 spots on Friday morning.',
-  example: 'Map out the first week of the beta, from invitations to our first feedback call.',
-  symbol: <path d="m16 2 3.4 10.6L30 16l-10.6 3.4L16 30l-3.4-10.6L2 16l10.6-3.4Z M16 9v14M9 16h14"/>,
-};
-
-const continuations = [
-  {
-    name: 'Fable 5.1', task: 'Writing',
-    approach: 'Lead with “You’re first in line.” Give the opening time and one link to claim a spot.',
-    prompt: 'Turn that into a subject line.',
-    reply: 'You’re on the list. Get one of 50 beta spots this Friday.',
-    example: 'Rewrite our invitation as a personal note from the founder. Keep it under 60 words.',
-    symbol: <path d="M5 26V6l11 5 11-5v20l-11-5-11 5ZM16 11v10M5 12l11 5 11-5"/>,
-  },
-  {
-    name: 'Argan', task: 'Analysis',
-    approach: 'If one in five people signs up, invite 250. Track claims by hour before sending a reminder.',
-    prompt: 'What if 20% of the waitlist signs up?',
-    reply: 'You’d need 250 people on the waitlist to fill all 50 spots at that rate.',
-    example: 'Group the beta feedback by theme and rank the most frequent requests.',
-    symbol: <><circle cx="11" cy="18" r="8"/><circle cx="21" cy="18" r="8"/><circle cx="16" cy="10" r="8"/></>,
-  },
-  {
-    name: 'GPT Soul 6.1', task: 'Coding',
-    approach: 'Link to a signup form that counts confirmed places. Switch it to a waitlist after the 50th signup.',
-    prompt: 'Write a JS helper to count the spots left.',
-    reply: 'const spotsLeft = signups => Math.max(0, 50 - signups);',
-    example: 'Write a test for two people trying to claim the last beta spot at the same time.',
-    symbol: <path d="m10 8-8 8 8 8m12-16 8 8-8 8M19 4l-6 24"/>,
-  },
-  {
-    name: 'Opus', task: 'Review',
-    approach: 'Check the time zone, eligibility and what happens when spots run out. Include all three in the invitation.',
-    prompt: 'What’s missing from that plan?',
-    reply: 'Give Friday’s opening time and time zone. Tell people what happens once all 50 spots are taken.',
-    example: 'Review the launch checklist for risks. What could stop a tester from signing in?',
-    symbol: <>{[0,60,120].map(angle => <ellipse key={angle} cx="16" cy="16" rx="6.4" ry="14" transform={'rotate('+angle+' 16 16)'}/>)}</>,
-  },
-];
-
-function ModelIcon({ model }: { model: typeof astra }) {
-  return <svg className="symbol" width="28" height="28" viewBox="0 0 32 32" stroke="currentColor"
-    fill="none" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{model.symbol}</svg>;
-}
-
-function Threads() {
-  return <svg className="strands" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
-    {Array.from({length: 15}, (_, i) =>
-      <path key={i} d={`M0 100 C180 100 270 ${22*i-54} 500 100 S820 100 1000 100`}/>)}
-  </svg>;
-}
-
-function Exchange({ model, latest = false }: { model: typeof astra; latest?: boolean }) {
+function Exchange({ prompt, speaker, reply, latest = false }: {
+  prompt: string; speaker: string; reply: string; latest?: boolean;
+}) {
   return <div className="exchange">
-    <p className="message">{model.prompt}</p>
+    <p className="message"><span className="sr-only">You: </span>{prompt}</p>
     <div className="answer">
-      <ModelIcon model={model}/>
       <div className="flex items-center justify-between gap-2">
-        <strong>{model.name}</strong>
-        {latest && <CopyButton label="Copy latest reply" value={model.reply}/>}
+        <strong>{speaker}</strong>
+        {latest && <CopyButton label="Copy latest reply" value={reply}/>}
       </div>
-      <p>{model.task === 'Coding' ? <code>{model.reply}</code> : model.reply}</p>
+      <p>{latest ? <Words text={reply} stagger={0.028}/> : reply}</p>
     </div>
   </div>;
 }
 
-function Preview() {
-  const [choice, setChoice] = useState(continuations[0]);
-  const transcript = [astra, choice].map(m => `You: ${m.prompt}\n${m.name}: ${m.reply}`).join('\n\n');
+function Preview({ branch, onBranch }: { branch: Branch; onBranch: (branch: Branch) => void }) {
   return <section id="preview" className="chapter preview" aria-labelledby="preview-title">
-    <h2 id="preview-title">One chat. Five models.</h2>
+    <Headline id="preview-title" lines={['One conversation.', 'Different minds.']}/>
+    <p className="preview-support">Start with one model. Pick up with another.</p>
     <div className="example">
-      <div className="beam" aria-hidden="true"><Threads/></div>
       <Card className="conversation">
         <CardHeader>
           <div className="flex items-center gap-2">
             <MessageSquareIcon aria-hidden className="size-4"/>
-            <h3 className="font-semibold">Friday launch</h3>
-            <Badge variant="outline">Example chat</Badge>
-            <div className="ml-auto"><CopyButton key={choice.name} label="Copy chat" value={transcript}/></div>
+            <h3 className="font-semibold">Shooting stars</h3>
+            <Badge variant="outline">Scripted example</Badge>
+            <div className="ml-auto"><CopyButton key={branch.id} label="Copy chat" value={transcript(branch)}/></div>
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <Exchange model={astra}/>
+          <p className="text-xs text-muted-foreground">These replies are illustrative and prewritten. They are not a live model run.</p>
+          <Exchange prompt={firstPrompt} speaker="GPT" reply={firstReply}/>
           <FieldSet>
             <FieldLegend id="continuation-label" variant="label">Continue with</FieldLegend>
             <RadioGroup className="choices" aria-labelledby="continuation-label"
-              value={choice.name} onValueChange={name => {
-                const model = continuations.find(m => m.name === name);
-                if (model) setChoice(model);
+              value={branch.id} onValueChange={id => {
+                const next = branches.find(item => item.id === id);
+                if (next) onBranch(next);
               }}>
-              {continuations.map(model =>
-                <FieldLabel key={model.name}>
+              {branches.map(item =>
+                <FieldLabel key={item.id}>
                   <Field orientation="horizontal">
-                    <RadioGroupItem value={model.name}/>
-                    {model.name}
+                    <RadioGroupItem value={item.id}/>
+                    {item.label}
                   </Field>
                 </FieldLabel>)}
             </RadioGroup>
           </FieldSet>
           <div className="follow-up" aria-live="polite" aria-atomic="true">
-            <div key={choice.name} className="motion-safe:animate-in motion-safe:fade-in duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]">
-              <Exchange model={choice} latest/>
+            <div key={branch.id}>
+              <Exchange prompt={followUp} speaker={branch.label} reply={branch.reply} latest/>
             </div>
           </div>
         </CardContent>
+        <BorderBeam size={140} duration={9} colorFrom="#6fa8ff" colorTo="transparent"/>
       </Card>
     </div>
   </section>;
@@ -233,17 +251,15 @@ function CompareModels() {
     </DialogTrigger>
     <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
       <DialogHeader>
-        <DialogTitle>One question, five approaches</DialogTitle>
-        <DialogDescription>These sample answers are prewritten.</DialogDescription>
+        <DialogTitle>One question. Five approaches.</DialogTitle>
+        <DialogDescription>These answers are scripted examples.</DialogDescription>
       </DialogHeader>
-      <p className="font-semibold">{astra.prompt}</p>
+      <p className="text-sm text-muted-foreground">Switch to continue a chat. Compare to see different answers to the same question.</p>
+      <p className="font-semibold">{comparisonQuestion}</p>
       <dl className="flex flex-col gap-4">
-        {[{ ...astra, approach: astra.reply }, ...continuations].map(model => <div key={model.name}>
-          <dt className="flex items-center gap-2 font-semibold">
-            <ModelIcon model={model}/>{model.name}
-            <Badge variant="outline">{model.task}</Badge>
-          </dt>
-          <dd className="mt-1 text-muted-foreground">{model.approach}</dd>
+        {comparisonAnswers.map(item => <div key={item.label}>
+          <dt className="font-semibold">{item.label}</dt>
+          <dd className="mt-1 text-muted-foreground">{item.reply}</dd>
         </div>)}
       </dl>
     </DialogContent>
@@ -254,22 +270,26 @@ function Catalog() {
   return <section id="models">
     <div className="chapter model-panel">
       <div className="flex w-full flex-wrap items-center justify-between gap-3">
-        <h2>Pick a model.</h2>
+        <Headline lines={['Who answers next?']}/>
         <CompareModels/>
       </div>
+      <p className="catalog-note">Model families · Preview. These examples illustrate the intended experience. They do not provide live access.</p>
       <Accordion className="catalog" aria-label="Model examples">
-        {[astra, ...continuations].map(model =>
-          <AccordionItem value={model.name} key={model.name}>
+        {families.map(family =>
+          <AccordionItem value={family.name} key={family.name}>
             <AccordionTrigger>
               <span className="model-title">
-                <ModelIcon model={model}/>{model.name}<small>{model.task}</small>
+                {family.name}<small>{family.maker}</small>
               </span>
             </AccordionTrigger>
             <AccordionContent>
               <div className="flex items-start gap-3">
-                <p className="grow text-muted-foreground">“{model.example}”</p>
-                <CopyButton label={`Copy ${model.name} prompt`} value={model.example}/>
+                <p className="grow text-muted-foreground">{family.prompt}</p>
+                <CopyButton label={`Copy ${family.name} prompt`} value={family.prompt}/>
               </div>
+              {family.name === 'Open models' && <p className="mt-3 text-sm text-muted-foreground">
+                Example families include Qwen, DeepSeek, Llama and Mistral. A family name does not establish access, support, privacy or content policy.
+              </p>}
             </AccordionContent>
           </AccordionItem>)}
       </Accordion>
@@ -277,7 +297,44 @@ function Catalog() {
   </section>;
 }
 
-function Story({ words }: { words: number }) {
+function Demo({ branch }: { branch: Branch }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const openIfLinked = () => { if (location.hash === '#demo') setOpen(true); };
+    openIfLinked();
+    window.addEventListener('hashchange', openIfLinked);
+    return () => window.removeEventListener('hashchange', openIfLinked);
+  }, []);
+  const turns = [
+    { name: 'GPT', ask: firstPrompt, reply: [firstReply] },
+    { name: branch.label, ask: followUp, reply: [branch.reply] },
+    { name: 'Less-filtered model', ask: darkerAsk, reply: darkerLines },
+  ];
+  return <section id="demo" className="band" aria-labelledby="demo-title">
+    <div className="band-head">
+      <div>
+        <Headline id="demo-title" lines={['See where a conversation can go.']}/>
+        <p>One story. Three models. A different ending.</p>
+      </div>
+      <div className="band-actions">
+        <Badge variant="outline">Scripted example</Badge>
+        {open ? <CopyButton label="Copy conversation" value={transcript(branch, true)}/> :
+          <Button type="button" size="lg" onClick={() => setOpen(true)}>Read the full conversation</Button>}
+      </div>
+    </div>
+    <article className={open ? 'relay demo-transcript' : 'relay'} aria-label={open ? 'Full scripted conversation' : 'Conversation outline'}>
+      {turns.map((turn, i) => <section className="relay-turn" key={i} data-last={i === 2 ? '' : undefined}>
+        <h3>{turn.name}</h3>
+        <p className="message"><span className="sr-only">You: </span>{turn.ask}</p>
+        {open && <div className="relay-reply">
+          {turn.reply.map((line, n) => <p key={line}><Words text={line} delay={i * 0.45 + n * 0.3} stagger={0.03}/></p>)}
+        </div>}
+      </section>)}
+    </article>
+  </section>;
+}
+
+function Story({ words, branch, onBranch }: { words: number; branch: Branch; onBranch: (branch: Branch) => void }) {
   return <section className="story" id="overview">
     <div className="mount" aria-hidden="true"><div className="figure">
       <img className="still" src="/motion/robot-1120/124.webp" alt="" loading="lazy" width="1120" height="1644"/>
@@ -289,19 +346,28 @@ function Story({ words }: { words: number }) {
       <section className="chapter process">
         <div className="process-copy" data-revealed={words >= 6 ? '' : undefined}>
           <h2>
-            <VoiceWords className="block" text="From a blueprint" said={words}/>{' '}
-            <VoiceWords className="block" text="to a breakthrough." said={words - 3}/>
+            <span className="sr-only">From planning to perfection.</span>
+            <RollText from="From planning" to="to perfection."/>
           </h2>
           <p className="process-tagline">Perfect it with another.</p>
         </div>
       </section>
-      <Preview/>
+      <Preview branch={branch} onBranch={onBranch}/>
       <Catalog/>
       <section className="chapter" id="modes">
-        <h2>Uncensored chat.</h2>
-        <p>A dedicated AI model with fewer content filters. Available on both Core and Pro.</p>
-        <p className="notice">Responses may be explicit or inaccurate. You’re responsible for your prompts and how you use the answers.</p>
-        <div className="mt-8"><SlidingLink href="#plans" label="Compare plans"/></div>
+        <p className="mode-status"><DecryptedText text="Continuing with a less-filtered model" animateOn="view" sequential speed={22}/></p>
+        <Headline lines={['Fewer filters.', 'Your choice.']}/>
+        <p className="text-sm text-muted-foreground">Shooting stars · Scripted example</p>
+        <div className="exchange mt-6">
+          <p className="message">{darkerAsk}</p>
+          <div className="answer">
+            <strong>Less-filtered model</strong>
+            {darkerLines.map(line => <p key={line}>{line}</p>)}
+          </div>
+        </div>
+        <p>Choose a model with fewer built-in content restrictions.</p>
+        <p className="notice">Responses may be explicit, offensive or inaccurate. Vrindel’s usage rules still apply.</p>
+        <div className="mt-8"><SlidingLink href="#demo" label="Read the full conversation"/></div>
       </section>
     </div>
   </section>;
@@ -328,7 +394,7 @@ function Footer() {
       <div className="links">
         <h3>Explore</h3>
         <a href="#overview">How it works</a>
-        <a href="#preview">Chat preview</a>
+        <a href="#demo">Full conversation</a>
         <a href="#prompts">Examples</a>
         <a href="#faq">FAQ</a>
       </div>
@@ -344,21 +410,45 @@ function Footer() {
   </footer>;
 }
 
+function Closing() {
+  const [draft, setDraft] = useState('');
+  return <section className="closing" aria-labelledby="closing-title">
+    <div className="closing-mark" aria-hidden="true"><Dots scene="mark"/></div>
+    <Headline id="closing-title" lines={['So, what would you like to ask?']}/>
+    <p>One question is all it takes.</p>
+    <Rise delay={0.2}>
+      <form className="ask" onSubmit={event => {
+        event.preventDefault();
+        // The draft waits in this tab for review. Nothing is sent from here.
+        try { if (draft.trim()) sessionStorage.setItem('vrindel:chat-draft', draft.trim()); } catch { /* Storage can be blocked. */ }
+        location.assign('/chat');
+      }}>
+        <input value={draft} maxLength={1000} onChange={event => setDraft(event.target.value)} aria-label="Your question" placeholder="What’s on your mind?"/>
+        <Button type="submit" size="lg">Start chatting</Button>
+      </form>
+    </Rise>
+  </section>;
+}
+
 export default function Landing() {
   const root = useRef<HTMLElement>(null);
   const [words, setWords] = useState(6);
+  const [branch, setBranch] = useState<Branch>(defaultBranch);
   useEffect(() => animateLanding(root.current!, setWords), []);
-  return <main className="motion" data-cilo-look="home" ref={root}>
+  return <MotionConfig reducedMotion="user"><main className="motion" data-cilo-look="home" ref={root}>
     <Entrance/>
-    <Story words={words}/>
+    <Story words={words} branch={branch} onBranch={setBranch}/>
     <div className="lower">
+      <Demo branch={branch}/>
       <PromptBuilder/>
+      <Capabilities/>
       <Plans/>
       <section id="faq" className="split" aria-labelledby="faq-title">
-        <h2 id="faq-title">Frequently asked questions</h2>
+        <Headline id="faq-title" lines={['A few things you might be wondering.']}/>
         <SearchableFaqAccordion/>
       </section>
+      <Closing/>
     </div>
     <Footer/>
-  </main>;
+  </main></MotionConfig>;
 }

@@ -1,11 +1,16 @@
 :root:has([data-cilo-look="home"]) {
   color-scheme: dark;
   font-size: clamp(100%, min(.9vw, 1.56svh), 200%);
-  --rule: rgb(255 255 255 / .16);
+  --rule: rgb(237 235 228 / .12);
   --display: var(--michroma), sans-serif;
   --body: var(--manrope), sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
   --container: 81rem;
-  --gutter: clamp(24px, 6vw, 96px);
-  --nav-inset: max(env(safe-area-inset-top), clamp(1rem, 3svh, 2.25rem));
-  --nav-clear: calc(var(--nav-inset) + 5.25rem);
+  --gutter: clamp(20px, 5vw, 80px);
+  --nav-height: 3.5rem;
+  --nav-gutter: clamp(16px, 2.2vw, 40px);
+  --nav-clear: calc(env(safe-area-inset-top, 0px) + var(--nav-height) + 1rem);
+  --surface: #0b0a08;
+  --panel: #12110e;
+  --raised: #1a1915;
 }

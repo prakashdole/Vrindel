@@ -20,11 +20,12 @@ export function animateLanding(root: HTMLElement, showWords: (count: number) => 
   const artwork = element('.artwork');
   const cue = element('.cue');
   const home = element('#home');
-  const navLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('nav a'));
+  const navLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Main"] a[href^="#"]'));
   let sectionTops: number[] = [];
   let currentSection = -1;
   const filament = element('.filament');
   const sketch = element('.sketch');
+  const copy = element('.process-copy');
   const portrait = matchMedia('(orientation: portrait)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let tick = 0;
@@ -50,6 +51,7 @@ export function animateLanding(root: HTMLElement, showWords: (count: number) => 
 
   function showHome(open: boolean) {
     intro.classList.toggle('open', open);
+    intro.toggleAttribute('data-hero-stars', open);
     if (open && !seen) {
       seen = true;
       try { localStorage.setItem(seenKey, '1'); }
@@ -126,6 +128,7 @@ export function animateLanding(root: HTMLElement, showWords: (count: number) => 
         captionWords = words;
         showWords(words);
       }
+      copy.style.setProperty('--roll', String(reveal));
       story.style.setProperty('--red', String(red));
       story.style.setProperty('--zoom', String(1 + .14 * red));
       rows.forEach((row, i) => row.classList.toggle('active',
@@ -156,7 +159,9 @@ export function animateLanding(root: HTMLElement, showWords: (count: number) => 
       showWords(6);
       artwork.removeAttribute('style');
       intro.classList.remove('open');
+      intro.setAttribute('data-hero-stars', '');
       story.removeAttribute('style');
+      copy.style.setProperty('--roll', '0');
       sketch.removeAttribute('style');
       figure.removeAttribute('style');
       panel.removeAttribute('style');
@@ -208,8 +213,7 @@ export function animateLanding(root: HTMLElement, showWords: (count: number) => 
   layout.observe(element('.process'));
   layout.observe(element('#preview'));
   layout.observe(element('#modes'));
-  layout.observe(element('#prompts'));
-  layout.observe(element('#plans'));
+  layout.observe(element('.lower'));
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', measure);
   reduced.addEventListener('change', measure);

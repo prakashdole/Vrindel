@@ -190,3 +190,8 @@
     @apply font-sans;
     }
 }
+
+/* Animated words start hidden. Without motion, scripts or a screen they are simply there. */
+@media (prefers-reduced-motion: reduce), (scripting: none), print {
+  [data-reveal] { opacity: 1 !important; filter: none !important; transform: none !important }
+}

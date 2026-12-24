@@ -1,12 +1,29 @@
 import type Stripe from 'stripe';
 
-// The homepage, Stripe configuration and price checks all use the same USD amounts.
+// The homepage, checkout and entitlement checks all use the same USD amounts.
 export const tiers = [
-  { id: 'core', name: 'Core', price: 10, frame: 85 },
-  { id: 'pro', name: 'Pro', price: 30, frame: 162 },
+  {
+    id: 'core', name: 'Core', price: 10, frame: 85,
+    promise: 'Every model, with room to explore.',
+    catalog: 'Every model',
+    unlimited: 'Opus, Sonnet, Sol by GPT and Terra',
+    limited: 'Generous, limited access',
+  },
+  {
+    id: 'pro', name: 'Pro', price: 30, frame: 162,
+    promise: 'Every model. Unlimited access.',
+    catalog: 'Every model',
+    unlimited: 'Every model',
+    limited: 'Unlimited',
+  },
 ] as const;
 
 export type Tier = typeof tiers[number];
+export type PlanId = Tier['id'];
+
+export function isPlanId(value: unknown): value is PlanId {
+  return value === 'core' || value === 'pro';
+}
 
 export function isTestKey(value?: string): value is string {
   return !!value && /^(sk|rk)_test_\w+$/.test(value);
@@ -25,3 +42,12 @@ export const billingUrls = {
   cancelUrl: '/?billing=canceled#plans',
   returnUrl: '/#plans',
 };
+
+export const includedBenefits = [
+  'Switch models without starting over',
+  'Ask questions about files',
+  'Compare answers side by side',
+  'Save and search conversations',
+  'Dictate and edit a message',
+  'Review what each model receives',
+] as const;

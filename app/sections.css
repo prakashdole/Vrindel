@@ -1,0 +1,152 @@
+/* Everything after the robot: flat warm-black surfaces, hairlines, small radii, mono metadata. */
+.lower { background: var(--surface); border-top: 1px solid var(--rule); position: relative }
+.lower > section { width: min(var(--container), 100% - 2 * var(--gutter)); margin-inline: auto; padding-block: clamp(5rem, 13svh, 9rem); border-bottom: 1px solid var(--rule); scroll-margin-top: calc(var(--nav-height) - 1px) }
+.lower > section:last-child { border-bottom: 0 }
+.lower h2 + p { margin-top: 1rem; color: var(--muted-foreground); font-size: clamp(1rem, 1.3vw, 1.1875rem) }
+.lower [data-slot="button"][data-slot], .welcome [data-slot="button"] { border-radius: .375rem }
+
+/* Full conversation: one thread passed between three models. */
+.band-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem }
+.band-actions { display: flex; align-items: center; gap: .75rem }
+.relay { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3rem); margin-top: clamp(2.5rem, 7svh, 4.5rem) }
+.relay-turn { position: relative; display: grid; align-content: start; gap: 1.125rem; padding-top: 1.75rem }
+.relay-turn::before { content: ''; position: absolute; top: 3px; left: 0; right: calc(-1 * clamp(1.25rem, 3vw, 3rem)); height: 1px; background: linear-gradient(90deg, transparent, #9cc2ff, transparent) no-repeat -40% 0 / 30% 100%, var(--rule); animation: relay 4.8s linear infinite }
+.relay-turn:nth-child(2)::before { animation-delay: 1.2s }
+.relay-turn[data-last]::before { right: 0; background-image: linear-gradient(90deg, transparent, #ff7a70, transparent); animation-delay: 2.4s }
+.relay-turn::after { content: ''; position: absolute; top: 0; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--foreground); box-shadow: 0 0 0 5px var(--surface) }
+.relay-turn[data-last]::after { background: #ff5347 }
+@keyframes relay { 0% { background-position: -40% 0, 0 0 } 25%, 100% { background-position: 140% 0, 0 0 } }
+.relay-turn h3 { font: 500 .8125rem/1.4 var(--mono); color: var(--foreground) }
+.relay .message { justify-self: start; max-width: 100%; color: var(--foreground) }
+.relay-reply { display: grid; gap: .75rem; color: var(--muted-foreground); font-size: 1.0625rem; line-height: 1.6 }
+
+/* Prompt builder */
+.split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(2rem, 6vw, 6rem); align-items: start }
+.section-copy { position: sticky; top: calc(var(--nav-height) + 2rem) }
+.builder { border: 1px solid var(--rule); border-radius: .625rem; background: var(--panel); padding: .75rem }
+.lower .builder-tabs { position: relative; isolation: isolate; width: 100%; height: 2.5rem; background: transparent; padding: 0 }
+.lower .builder-tabs [data-slot="tabs-trigger"] { height: 100%; background: transparent; border-color: transparent; box-shadow: none }
+.builder-pill { position: absolute; z-index: -1; left: 0; bottom: 0; height: 100%; width: var(--active-tab-width); translate: var(--active-tab-left) 0; background: var(--raised); border: 1px solid var(--rule); border-radius: .375rem; transition: translate .32s cubic-bezier(.22,1,.36,1), width .32s cubic-bezier(.22,1,.36,1) }
+.builder form { min-height: 17rem }
+.built { display: grid; gap: .75rem; border-top: 1px solid var(--rule); padding: 1rem .25rem .25rem; animation: built .5s cubic-bezier(.22,1,.36,1) }
+.built > div { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem }
+.built-prompt { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; animation: develop 1.1s cubic-bezier(.22,1,.36,1); mask: linear-gradient(105deg, #000 40%, transparent 60%) 0 0 / 260% 100% }
+@keyframes built { from { opacity: 0; translate: 0 8px } }
+@keyframes develop { from { mask-position: 100% 0; filter: blur(3px) } }
+
+/* Capabilities: four small working models of the chat. */
+.cells { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; margin-top: clamp(2rem, 6svh, 3.75rem) }
+.cell { position: relative; display: flex; flex-direction: column; border: 1px solid var(--rule); border-radius: .625rem; background: var(--panel); padding: 1.25rem }
+.cell-wide { grid-column: span 7 }
+.cell-slim { grid-column: span 5 }
+.cell-stage { flex: 1; display: grid; align-items: center; min-height: 17rem; margin-bottom: 1.25rem; padding: clamp(1rem, 2.2vw, 2rem); border-radius: .375rem; background: radial-gradient(rgb(237 235 228 / .11) 1px, transparent 1px) 50% 50% / 14px 14px, var(--surface) }
+.cell h3 { font-size: 1.125rem; font-weight: 500; letter-spacing: -.015em }
+.cell > p { color: var(--muted-foreground); margin-top: .25rem; max-width: 52ch }
+.cells-note, .plans-note { margin-top: 1.25rem; font: 400 .8125rem/1.5 var(--mono); color: var(--muted-foreground) }
+.cell-stage > div { width: 100%; max-width: 29rem; margin: auto; padding: 1rem; border: 1px solid var(--rule); border-radius: .5rem; background: var(--raised); box-shadow: 0 1.5rem 3rem -1.5rem #000 }
+.share-head { display: flex; justify-content: space-between; gap: 1rem; font: 400 .75rem/1.5 var(--mono); color: var(--muted-foreground) }
+.share-meter { display: flex; gap: 2px; height: 6px; margin-block: .75rem .5rem }
+.share-meter i { flex: 0 1 0; min-width: 0; border-radius: 1px; background: var(--foreground) }
+.share-meter i:nth-child(2) { background: #9cc2ff }
+.share-meter i:nth-child(3) { background: #8f8b80 }
+.share-meter .share-free { background: rgb(237 235 228 / .09) }
+.share button { display: flex; align-items: center; gap: .625rem; width: 100%; min-height: 2.75rem; text-align: left; font-size: .875rem; border-top: 1px solid var(--rule) }
+.share svg { width: 1rem; color: var(--muted-foreground) }
+.share small { margin-left: auto; font: 400 .75rem var(--mono); color: var(--muted-foreground) }
+.share button > span { transition: color .2s }
+.share [aria-checked="false"] > span { color: var(--muted-foreground); text-decoration: line-through }
+.share b { width: 1.75rem; height: 1rem; border-radius: 1rem; background: var(--foreground); position: relative; transition: background .2s }
+.share b::after { content: ''; position: absolute; top: 2px; left: calc(100% - .75rem - 2px); width: .75rem; height: .75rem; border-radius: 50%; background: var(--raised); transition: left .25s cubic-bezier(.22,1,.36,1), background .2s }
+.share [aria-checked="false"] b { background: rgb(237 235 228 / .16) }
+.share [aria-checked="false"] b::after { left: 2px; background: var(--muted-foreground) }
+.quotes { display: grid; gap: .875rem }
+.quote { display: grid; grid-template-columns: 1fr auto; gap: .375rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; transition: color .25s }
+.quote[data-best] { color: var(--foreground) }
+.quote-bar { grid-column: 1 / -1; height: 4px; background: rgb(237 235 228 / .09); border-radius: 2px; overflow: hidden }
+.quote-bar i { display: block; height: 100%; background: currentColor; transform-origin: 0 50% }
+.guests { display: grid; gap: .5rem; padding-top: .75rem; border-top: 1px solid var(--rule); font-size: .875rem }
+.guests span { display: flex; justify-content: space-between }
+.guests input { appearance: none; width: 100%; height: 1.5rem; background: linear-gradient(var(--foreground) 0 0) no-repeat 0 50% / calc(var(--at) * 100%) 2px, linear-gradient(var(--rule) 0 0) no-repeat 0 50% / 100% 2px; cursor: grab }
+.guests input::-webkit-slider-thumb { appearance: none; width: 1rem; height: 1rem; border-radius: 50%; background: var(--foreground); border: 3px solid var(--raised); box-shadow: 0 0 0 1px var(--foreground) }
+.guests input::-moz-range-thumb { width: .75rem; height: .75rem; border-radius: 50%; background: var(--foreground); border: 3px solid var(--raised) }
+.guests input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }
+.quotes > p { font-size: .875rem }
+.versions { min-height: 13.5rem; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden }
+.versions .message { width: fit-content; margin-left: auto; font-size: .9375rem }
+.versions-reply { margin-block: .875rem; color: var(--muted-foreground); font-size: .9375rem }
+.versions-nav { display: flex; align-items: center; gap: .25rem; font: 400 .75rem var(--mono); color: var(--muted-foreground) }
+.versions-nav svg { width: .9375rem }
+.versions-nav button { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .375rem; color: var(--foreground) }
+.versions-nav button:hover:not(:disabled) { background: rgb(237 235 228 / .08) }
+.versions-nav button:disabled { opacity: .3 }
+.dictation p { min-height: 3.2em; font-size: 1.0625rem }
+.wave { display: flex; align-items: center; gap: 3px; height: 3rem; margin-block: .75rem; overflow: hidden }
+.wave i { flex: 1; height: 3px; border-radius: 2px; background: var(--muted-foreground); transition: height .4s cubic-bezier(.22,1,.36,1) }
+[data-playing] .wave i { height: calc(var(--h) * 100%); background: var(--foreground); animation: wave .9s ease-in-out calc(var(--i) * -.13s) infinite alternate }
+@keyframes wave { to { height: 12% } }
+.dictation-bar { display: flex; align-items: center; gap: .75rem; font: 400 .8125rem var(--mono); color: var(--muted-foreground) }
+.dictation-bar button { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--foreground); color: var(--surface) }
+.dictation-bar svg { width: 1rem }
+.cell button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px }
+
+/* Plans */
+.plan-picker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto 1fr; gap: 1rem clamp(1rem, 3vw, 3rem); margin-top: clamp(2rem, 6svh, 3.75rem) }
+.plan-options { display: grid; gap: .5rem; align-content: start }
+.plan-option { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: 1.25rem; border: 1px solid var(--rule); border-radius: .625rem; transition: background .2s }
+.plan-option:hover { background: var(--panel) }
+.plan-outline { position: absolute; inset: -1px; border: 1px solid var(--foreground); border-radius: inherit; background: rgb(237 235 228 / .04); pointer-events: none }
+.plan-option strong { font-weight: 500; font-size: 1.125rem }
+.plan-option small { display: block; color: var(--muted-foreground); font-size: .875rem; font-weight: 400 }
+.plan-option b { font: 400 .875rem var(--mono) }
+.plan-summary { grid-column: 2; grid-row: 1 / 4; position: relative; display: flex; flex-direction: column; min-height: 32rem; padding: clamp(1.25rem, 2.4vw, 2.25rem); border: 1px solid var(--rule); border-radius: .625rem; background: #000 }
+.plan-art { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; mask-image: linear-gradient(200deg, #000 20%, transparent 62%) }
+.plan-art img { position: absolute; width: 118%; aspect-ratio: 16 / 9; right: -42%; top: -9% }
+.plan-summary > :not(div) { position: relative }
+.plan-summary h3 { font-size: 1.125rem; font-weight: 500 }
+.plan-price { display: flex; align-items: baseline; gap: .625rem; margin-top: .5rem; font-size: clamp(3.25rem, 6vw, 5.25rem); font-weight: 500; letter-spacing: -.05em; line-height: 1.05 }
+.plan-price small { font: 400 .875rem var(--mono); letter-spacing: 0; color: var(--muted-foreground) }
+.plan-promise { margin-top: .5rem; color: var(--muted-foreground) }
+.plan-summary dl { margin-block: auto 1.5rem; padding-top: 2.5rem; font-size: .9375rem }
+.plan-summary dl div { display: flex; justify-content: space-between; gap: 1.5rem; padding-block: .75rem; border-top: 1px solid var(--rule) }
+.plan-summary dt { color: var(--muted-foreground) }
+.plan-summary dd { text-align: right }
+.plan-summary dd span { display: inline-block }
+.plan-benefits { padding: 1.5rem 0 .5rem }
+.plan-benefits h3 { font-size: .9375rem; font-weight: 500 }
+.plan-benefits ul { display: grid; gap: .5rem; margin-top: .875rem; color: var(--muted-foreground); font-size: .9375rem }
+.plan-benefits li { display: flex; align-items: center; gap: .625rem }
+.plan-benefits svg { width: .9375rem; color: var(--foreground) }
+.api-card { align-self: end; display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; border: 1px dashed var(--rule); border-radius: .625rem; color: var(--muted-foreground); font-size: .9375rem }
+
+/* Closing: the Vrindel mark gathers out of the dots. */
+.lower > .closing { position: relative; isolation: isolate; width: 100%; display: grid; justify-items: center; text-align: center; padding: clamp(19rem, 48svh, 30rem) var(--gutter) clamp(5rem, 12svh, 8rem); overflow: clip }
+.closing-mark { position: absolute; inset: 0 0 auto; height: clamp(21rem, 54svh, 34rem); z-index: -1; mask-image: linear-gradient(#000 78%, transparent) }
+.ask { display: flex; align-items: center; gap: .5rem; width: min(38rem, 100vw - 2 * var(--gutter)); margin-top: 2rem; padding: .5rem; border: 1px solid var(--rule); border-radius: .625rem; background: var(--panel); transition: border-color .2s }
+.ask:focus-within { border-color: rgb(237 235 228 / .4) }
+.ask input { flex: 1; min-width: 0; height: 2.25rem; padding-inline: .75rem; background: none; outline: none }
+.ask input::placeholder { color: var(--muted-foreground) }
+
+footer { position: relative; background: var(--surface); border-top: 1px solid var(--rule); color: var(--muted-foreground) }
+
+@media (max-width: 940px) {
+  .split { grid-template-columns: minmax(0, 1fr) }
+  .section-copy { position: static }
+  .cell-wide, .cell-slim { grid-column: 1 / -1 }
+}
+@media (max-width: 800px) {
+  .relay { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  .relay-turn { padding: 0 0 2rem 1.75rem }
+  .relay-turn::before { top: 0; bottom: 0; left: 3px; right: auto; width: 1px; height: auto; background: var(--rule); animation: none }
+  .relay-turn[data-last]::before { display: none }
+  .relay-turn::after { top: .375rem }
+  .api-card { align-self: stretch }
+  .plan-picker { display: flex; flex-direction: column }
+  .plan-summary { min-height: 29rem }
+}
+@media (max-width: 480px) {
+  .plan-option { gap: .75rem; padding: 1rem }
+  .cell { padding: .75rem }
+  .cell-stage { padding: .75rem }
+  .lower .builder-tabs [data-slot="tabs-trigger"] { padding-inline: 0; font-size: .8125rem }
+  .plan-summary dl div { gap: 1rem }
+}

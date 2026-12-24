@@ -1,12 +1,14 @@
 :root:has([data-cilo-look="home"]) {
   --background: #000;
-  --card: #101010;
-  --popover: #141414;
-  --foreground: #f7f7f7;
-  --primary: #f7f7f7;
-  --primary-foreground: #080808;
-  --muted-foreground: #b2b2b2;
-  --border: rgb(255 255 255 / .14);
+  --card: #12110e;
+  --popover: #161511;
+  --foreground: #edebe4;
+  --primary: #edebe4;
+  --primary-foreground: #0b0a08;
+  --muted-foreground: #a3a098;
+  --muted: #1a1915;
+  --radius: .5rem;
+  --border: rgb(237 235 228 / .12);
   --ring: #ddd;
 }
 
